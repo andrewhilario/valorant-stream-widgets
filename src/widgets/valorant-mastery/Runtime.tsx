@@ -51,6 +51,7 @@ export function MasteryRuntime() {
     mpIntoLevel: Number(cfg.mpIntoLevel) || 0,
     targetLevel: Number(cfg.targetLevel) || 10,
     bonusPct: cfg.bonusPct,
+    autoLevel: cfg.autoLevel,
     refresh: cfg.refresh,
     sample,
     debounceMs: preview ? 600 : 0,

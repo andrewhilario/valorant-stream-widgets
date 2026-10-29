@@ -6,7 +6,17 @@
 //   - HenrikDev only lists your last ten matches, and a match dropping off that list doesn't take its MP with it;
 //   - games you played before opening the overlay are not counted again (the numbers you typed already include them).
 // Typing different starting numbers (or choosing another agent or account) starts a new count.
+//
+// With "Read my Act Level from my account" the level comes from HenrikDev's Mastery lookup instead of from what was typed (it gives levels, never
+// MP, so the MP is still typed, and it means MP into whatever level the account says). Two things are remembered for that, and both are decided
+// here, as plain functions, so they can be tested without a browser or a key:
+//   - the STARTING level, read once before any match is counted and then frozen: counting matches on top of a level that already includes
+//     them (after a reload, say) would add them twice;
+//   - a CORRECTION in MP, made when the account's level still disagrees with the estimate a few minutes after the last match (HenrikDev needs
+//     a little time to include a match, so a lookup taken sooner is not believed). The level is then set to the account's, with 0 MP into it,
+//     because the lookup cannot say how far through the level you are.
 
+import { cumulativeMp } from "@/lib/mastery";
 import type { MatchSummary } from "@/lib/matches";
 
 /** One match that was added: when it ended, how long it ran, whether you won. The MP is worked out from these when shown. */
@@ -16,6 +26,10 @@ export type Session = {
   /** When the overlay was first opened for this starting point (ms since the epoch). Only matches that end after it count. */
   openedAt: number;
   matches: Record<string, CountedMatch>;
+  /** The Act Level the count started from, once it was read from the account (and only then): frozen, so that it never includes counted matches. */
+  startLevel?: number;
+  /** MP added to (or taken from) the estimate when the account's level disagreed with it for good. 0 when it never did. */
+  adjustMp: number;
 };
 
 /** What the starting point is made of. The API key is deliberately not here: it never goes near storage. */
@@ -27,6 +41,8 @@ export type StartPoint = {
   agentName: string;
   currentLevel: number;
   mpIntoLevel: number;
+  /** The level is read from the account: the typed level then plays no part, so changing it does not start a new count. */
+  autoLevel?: boolean;
 };
 
 export type Tracked = { agentId: string; agentName: string };
@@ -34,6 +50,7 @@ export type Tracked = { agentId: string; agentName: string };
 type Store = Pick<Storage, "getItem" | "setItem">;
 
 const PREFIX = "tally:mastery:v1:";
+const MAX_LEVEL = 30;
 /** More than a few dozen matches in one count would be a very long grind; the oldest are forgotten past this. */
 const KEEP = 200;
 
@@ -47,7 +64,7 @@ function fingerprint(text: string): string {
 /** The storage entry for a starting point. Changing any part of it (level, MP, agent, account) means a new count. */
 export function sessionKey(start: StartPoint): string {
   const agent = start.agentId.trim() || start.agentName.trim().toLowerCase();
-  const parts = [start.riotId.trim().toLowerCase(), start.region, start.platform, agent, start.currentLevel, start.mpIntoLevel];
+  const parts = [start.riotId.trim().toLowerCase(), start.region, start.platform, agent, start.autoLevel ? "auto" : start.currentLevel, start.mpIntoLevel];
   return PREFIX + fingerprint(parts.join("|"));
 }
 
@@ -67,13 +84,19 @@ export function loadSession(store: Store | null, key: string, now: number): Sess
             matches[id] = { id, endedAt: value.endedAt, lengthMs: value.lengthMs, won: value.won };
           }
         }
-        return { openedAt: parsed.openedAt, matches };
+        const level = parsed.startLevel;
+        return {
+          openedAt: parsed.openedAt,
+          matches,
+          ...(finite(level) && Number.isInteger(level) && level >= 0 && level <= MAX_LEVEL ? { startLevel: level } : {}),
+          adjustMp: finite(parsed.adjustMp) ? Math.round(parsed.adjustMp) : 0,
+        };
       }
     }
   } catch {
     // fall through to a fresh count
   }
-  const fresh: Session = { openedAt: now, matches: {} };
+  const fresh: Session = { openedAt: now, matches: {}, adjustMp: 0 };
   saveSession(store, key, fresh);
   return fresh;
 }
@@ -85,7 +108,7 @@ export function saveSession(store: Store | null, key: string, session: Session):
       .slice(0, KEEP);
     const matches: Record<string, CountedMatch> = {};
     for (const m of kept) matches[m.id] = m;
-    store?.setItem(key, JSON.stringify({ openedAt: session.openedAt, matches }));
+    store?.setItem(key, JSON.stringify({ openedAt: session.openedAt, matches, startLevel: session.startLevel, adjustMp: session.adjustMp }));
   } catch {
     // Storage can be full or blocked. The count then lives only as long as the page does.
   }
@@ -124,3 +147,44 @@ export function addMatches(session: Session, summaries: MatchSummary[], tracked:
 export function countedList(session: Session): CountedMatch[] {
   return Object.values(session.matches).sort((a, b) => a.endedAt - b.endedAt);
 }
+
+// ── the level from the account ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** How long after the last counted match ends the account's level is believed over the estimate: HenrikDev takes a little while to include a match. */
+export const QUIET_MS = 5 * 60_000;
+/** How often the account's level is read while the overlay is open. */
+export const LEVEL_EVERY_MS = 3 * 60_000;
+
+/** A level worth believing: a whole number inside the levels there are. */
+export const isLevel = (value: unknown): value is number => finite(value) && Number.isInteger(value) && value >= 0 && value <= MAX_LEVEL;
+
+/** When the last counted match ended, or null when none has been counted. */
+export function lastMatchEnd(session: Session): number | null {
+  const ends = Object.values(session.matches).map((m) => m.endedAt);
+  return ends.length ? Math.max(...ends) : null;
+}
+
+/**
+ * The first reading of the account's level, before any match is counted: it becomes the level the count starts from, and stays that. Returns the
+ * new session, or null when there is nothing to do (the level is already fixed, a match was already counted, or the reading is not a level).
+ */
+export function fixStartLevel(session: Session, reading: number): Session | null {
+  if (!isLevel(reading) || session.startLevel !== undefined || Object.keys(session.matches).length > 0) return null;
+  return { ...session, startLevel: reading };
+}
+
+/**
+ * Whether the account's level should replace the estimate now. It should when the two differ and the last counted match ended at least
+ * QUIET_MS ago (or none has been counted): a reading taken sooner may simply not include that match yet. Returns the MP to add to the estimate
+ * (negative to take away) so that it lands on the start of the account's level, or null to leave the estimate alone.
+ */
+export function planLevelSync(session: Session, check: { reading: number; estimatedLevel: number; estimatedTotalMp: number; now: number }): { adjustBy: number } | null {
+  if (!isLevel(check.reading) || check.reading === check.estimatedLevel) return null;
+  const ended = lastMatchEnd(session);
+  if (ended !== null && check.now - ended < QUIET_MS) return null;
+  const adjustBy = Math.round(cumulativeMp(check.reading) - check.estimatedTotalMp);
+  return adjustBy === 0 ? null : { adjustBy };
+}
+
+/** The session with a correction added. */
+export const withAdjustment = (session: Session, adjustBy: number): Session => ({ ...session, adjustMp: session.adjustMp + adjustBy });

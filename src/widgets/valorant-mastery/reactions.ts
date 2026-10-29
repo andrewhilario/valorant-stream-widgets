@@ -59,7 +59,7 @@ export function simulateMasteryGain(
 
 // Recompute totals as the Runtime would.
   const newSessionMp = data.sessionMp + fakeMp;
-  const newTotalMp = data.startingMp + newSessionMp;
+  const newTotalMp = data.startingMp + newSessionMp + (data.adjustMp ?? 0);
 
   let level = 0;
   while (level < 30 && cumulativeMp(level + 1) <= newTotalMp) level++;

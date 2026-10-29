@@ -34,6 +34,7 @@ export type MasteryConfig = {
   platform: Platform;
   agentId: string;
   agentName: string;
+  autoLevel: boolean;
   currentLevel: string | number;
   mpIntoLevel: string | number;
   targetLevel: string | number;
@@ -153,12 +154,12 @@ export const NOTES = {
   summary: "Estimates, close enough to track your levels.",
   heading: "How this counts",
   points: [
-    "Type your Act Level and the MP the game shows right before you play, then open the overlay. It adds every match that finishes after that, on the agent you picked.",
+    "Type the MP the game shows right before you play (and your Act Level too, if reading it from your account is off), then open the overlay. It adds every match that finishes after that, on the agent you picked.",
     "A match is added once it has finished and HenrikDev lists it, usually a minute or two later. Nothing changes during a match.",
     `The MP are estimated from Riot's published rate (patch ${MASTERY_SOURCE.patch}): 80 a minute, 1.3 times that for a win, plus the bonus % you set under Advanced. Riot hasn't published how Performance Score counts, so your in-game total may differ a little.`,
     "Riot counts the seconds you actually played. The overlay uses the whole match length, so if you leave early or disconnect, the numbers will differ.",
     "It can't tell which game mode a match was, so it also counts modes that don't earn Mastery Points (like Deathmatch) if you play them on that agent.",
-    "It can't read your real Mastery from the game. If it drifts, type your numbers in again: that starts a new count.",
+    "It reads your Act Level from your account (HenrikDev's level lookup, still a beta) but can't read your MP. If the level it shows still differs from your account's five minutes after the last match, it takes your account's level and starts that level at 0 MP. To get an exact bar back, type your numbers in again: that starts a new count.",
     "It needs your Riot ID and HenrikDev key to see your matches. Without them it only shows the numbers you typed.",
     "It remembers what it has counted in the browser that runs it, so a reload keeps your total. Clearing that browser source's cache starts the count again from your typed numbers.",
   ],
@@ -269,12 +270,21 @@ export const sections: Section[] = [
         default: "Clove",
       },
       {
+        kind: "toggle",
+        key: "autoLevel",
+        param: "al",
+        label: "Read my Act Level from my account",
+        help: "Uses the Act Level your account shows for this agent, so you only type the MP. A few minutes after a match it also fixes the level if the estimate is off. It needs your Riot ID and key, and HenrikDev's level lookup is still a beta. If it can't read your account, the level below is used.",
+        keywords: ["level", "auto", "account", "sync", "read", "automatic", "act", "henrik"],
+        default: true,
+      },
+      {
         kind: "choice",
         key: "currentLevel",
         param: "cl",
         label: "Current Act Level",
         display: "select",
-        help: "Your current Act Level for this agent. Check your in-game Agent Mastery screen. ★ marks levels that unlock a Portrait Accent.",
+        help: "Your current Act Level for this agent, from your in-game Agent Mastery screen. It is used when reading it from your account is off or fails. ★ marks levels that unlock a Portrait Accent.",
         keywords: ["level", "act", "start", "progress"],
         options: levelOptions(),
         default: "0",

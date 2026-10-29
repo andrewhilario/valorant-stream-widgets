@@ -31,7 +31,9 @@ export type MasteryData = {
   startingMp: number;
   /** Total MP earned this session from detected matches. */
   sessionMp: number;
-  /** Current cumulative MP = startingMp + sessionMp. */
+  /** MP added to (or taken from) the estimate when the account's level disagreed with it for good; 0 when it never did. */
+  adjustMp?: number;
+  /** Current cumulative MP = startingMp + sessionMp + adjustMp. */
   totalMp: number;
   /** Derived current Act Level from totalMp. */
   currentLevel: number;

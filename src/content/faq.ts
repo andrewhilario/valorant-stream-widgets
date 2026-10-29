@@ -177,8 +177,16 @@ export const masteryFaq: FaqItem[] = [
   {
     q: "When does the Mastery overlay add points?",
     paragraphs: [
-      "Once a match has finished and HenrikDev lists it, which is usually a minute or two later. Nothing changes during a match. The overlay then adds that match’s estimated MP to the Act Level and MP you typed in, and plays its animation.",
-      "Only matches that finish after you open the overlay count, and only on the agent you picked, so type your numbers in right before you play. It remembers what it has counted in the browser that runs it, so a reload keeps your total. It can’t tell which game mode a match was, so it also counts modes that don’t earn Mastery Points if you play them on that agent.",
+      "Once a match has finished and HenrikDev lists it, which is usually a minute or two later. Nothing changes during a match. The overlay then adds that match’s estimated MP to your Act Level and the MP you typed in, and plays its animation.",
+      "Only matches that finish after you open the overlay count, and only on the agent you picked, so type your MP in right before you play. It remembers what it has counted in the browser that runs it, so a reload keeps your total. It can’t tell which game mode a match was, so it also counts modes that don’t earn Mastery Points if you play them on that agent.",
+    ],
+  },
+  {
+    q: "Does the Mastery overlay read my level from my account?",
+    paragraphs: [
+      "Your Act Level, yes; your Mastery Points, no. With “Read my Act Level from my account” on (it is on by default) and your Riot ID and HenrikDev key set, the overlay asks HenrikDev for your Act Level on the agent you picked when it opens, so you only type the MP into that level. If it can’t read your account, it uses the level you typed.",
+      "While the overlay is open it looks again every few minutes. If your account’s level still differs from the overlay’s estimate five minutes after the last match it counted, it takes your account’s level and starts that level at 0 MP, because HenrikDev doesn’t say how far through a level you are. To get an exact bar back, type your level and MP again: that starts a new count.",
+      "HenrikDev’s level lookup is still a beta on their side, so it can fail or change. When it does, the overlay carries on with its estimate.",
     ],
   },
   {

@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { fetchAgents, type Agent } from "@/lib/agents";
-import { looksLikeKey } from "@/lib/henrik-client";
+import { levelsOf } from "@/lib/agent-mastery";
+import { fetchAgentMasteryFor, looksLikeKey } from "@/lib/henrik-client";
 import { cumulativeMp, mpForLevel, mpPerMatch } from "@/lib/mastery";
 import { normalizeMatches, type Me } from "@/lib/matches";
 import type { PreviewStatus } from "@/lib/preview";
 import { parseRiotId, type Platform, type Region } from "@/lib/riot";
 import type { MasteryData, MasteryMatch, MasteryStart } from "./mastery-types";
-import { addMatches, countedList, loadSession, saveSession, sessionKey, type Session } from "./session";
+import { LEVEL_EVERY_MS, addMatches, countedList, fixStartLevel, loadSession, planLevelSync, saveSession, sessionKey, withAdjustment, type Session } from "./session";
 import { sampleMastery, type MasterySampleVariant } from "./sample";
 
 export type MasteryDataStatus = PreviewStatus;
@@ -24,6 +25,8 @@ type Options = {
   mpIntoLevel: number;
   targetLevel: number;
   bonusPct: number;
+  /** Read the Act Level from the account (HenrikDev's Mastery lookup) instead of trusting `currentLevel`, which is then only a fallback. */
+  autoLevel: boolean;
   refresh: number;
   sample: false | MasterySampleVariant;
   debounceMs?: number;
@@ -48,16 +51,17 @@ export function calculateMatchMp(lengthMs: number, won: boolean | null, bonusPct
 }
 
 /**
- * Builds a MasteryData object from a starting state and a list of detected matches.
+ * Builds a MasteryData object from a starting state and a list of detected matches. `adjustMp` is the correction made when the account's level
+ * disagreed with the estimate for good (see session.ts): added to the total, so the level and everything after it follow.
  */
-export function computeMasteryState(start: MasteryStart, matches: MasteryMatch[]): MasteryData {
+export function computeMasteryState(start: MasteryStart, matches: MasteryMatch[], adjustMp = 0): MasteryData {
   const safeCurrent = Math.max(0, Math.min(29, Math.floor(start.currentLevel)));
   const maxMpForCurrent = mpForLevel(safeCurrent + 1);
   const safeMpInto = Math.max(0, Math.min(maxMpForCurrent - 1, Math.floor(start.mpIntoLevel)));
   const startingMp = cumulativeMp(safeCurrent) + safeMpInto;
 
   const sessionMp = matches.reduce((sum, m) => sum + m.mpEarned, 0);
-  const totalMp = startingMp + sessionMp;
+  const totalMp = Math.max(0, startingMp + sessionMp + adjustMp);
 
   let level = 0;
   while (level < 30 && cumulativeMp(level + 1) <= totalMp) {
@@ -83,6 +87,7 @@ export function computeMasteryState(start: MasteryStart, matches: MasteryMatch[]
     },
     startingMp,
     sessionMp,
+    adjustMp,
     totalMp,
     currentLevel: level,
     mpIntoCurrentLevel,
@@ -125,6 +130,7 @@ export function useMasteryData({
   mpIntoLevel,
   targetLevel,
   bonusPct,
+  autoLevel,
   refresh,
   sample,
   debounceMs = 0,
@@ -134,6 +140,8 @@ export function useMasteryData({
   const identity = !sample && target && looksLikeKey(key) ? `${region}|${platform}|${target.name}|${target.tag}|${key}` : "";
 
   const [matches, setMatches] = useState<MasteryMatch[]>([]);
+  // What was learned from the account's level (see session.ts): the level the count started from, and the correction in MP.
+  const [calibration, setCalibration] = useState<{ startLevel?: number; adjustMp: number }>({ adjustMp: 0 });
   const [status, setStatus] = useState<MasteryDataStatus>({ state: sample ? "sample" : "idle" });
   const [now, setNow] = useState(() => Date.now());
 
@@ -146,12 +154,12 @@ export function useMasteryData({
     () => ({
       agentId,
       agentName: agentName || "Agent",
-      currentLevel: Number(currentLevel) || 0,
+      currentLevel: autoLevel && calibration.startLevel !== undefined ? calibration.startLevel : Number(currentLevel) || 0,
       mpIntoLevel: Number(mpIntoLevel) || 0,
       targetLevel: Number(targetLevel) || 10,
       bonusPct: Number(bonusPct) || 0,
     }),
-    [agentId, agentName, currentLevel, mpIntoLevel, targetLevel, bonusPct],
+    [agentId, agentName, currentLevel, mpIntoLevel, targetLevel, bonusPct, autoLevel, calibration.startLevel],
   );
 
   const sampleData = useMemo(() => (sample ? sampleMastery(Date.now(), sample) : null), [sample]);
@@ -172,15 +180,50 @@ export function useMasteryData({
     // total, a match dropping out of HenrikDev's list of ten doesn't take its MP with it, and games played before the overlay
     // was opened are not counted again. The API key is never part of the storage key.
     const store = safeStorage();
-    const storeKey = sessionKey({ riotId: `${target.name}#${target.tag}`, region, platform, agentId, agentName, currentLevel, mpIntoLevel });
+    const storeKey = sessionKey({ riotId: `${target.name}#${target.tag}`, region, platform, agentId, agentName, currentLevel, mpIntoLevel, autoLevel });
     let session: Session = loadSession(store, storeKey, Date.now());
     setMatches(toMasteryMatches(session, bonusPct));
+    setCalibration({ startLevel: autoLevel ? session.startLevel : undefined, adjustMp: autoLevel ? session.adjustMp : 0 });
 
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let controller: AbortController | undefined;
+    let levelController: AbortController | undefined;
     let errors = 0;
     let lastOkAt = 0;
+    let lastLevelAt = 0;
+
+    /**
+     * Reads the Act Level of the tracked agent from the account. The first reading, before any match is counted, becomes the level the count
+     * starts from; later ones only matter when they still disagree with the estimate a few minutes after the last match (session.ts decides).
+     * A failed reading is ignored: the typed level and the estimate carry on, and it is tried again later.
+     */
+    async function readLevel() {
+      if (cancelled || !target) return;
+      levelController = new AbortController();
+      const timeout = setTimeout(() => levelController?.abort(), TIMEOUT_MS);
+      try {
+        const answer = await fetchAgentMasteryFor({ region, platform, name: target.name, tag: target.tag, key }, agentId, levelController.signal);
+        if (cancelled || !answer.ok) return;
+        const reading = levelsOf(answer.agent).act;
+        const first = fixStartLevel(session, reading);
+        if (first) {
+          session = first;
+        } else {
+          const typed: MasteryStart = { agentId, agentName: agentName || "Agent", currentLevel: session.startLevel ?? (Number(currentLevel) || 0), mpIntoLevel: Number(mpIntoLevel) || 0, targetLevel: 10, bonusPct: Number(bonusPct) || 0 };
+          const estimate = computeMasteryState(typed, toMasteryMatches(session, bonusPct), session.adjustMp);
+          const plan = planLevelSync(session, { reading, estimatedLevel: estimate.currentLevel, estimatedTotalMp: estimate.totalMp, now: Date.now() });
+          if (!plan) return;
+          session = withAdjustment(session, plan.adjustBy);
+        }
+        saveSession(store, storeKey, session);
+        setCalibration({ startLevel: session.startLevel, adjustMp: session.adjustMp });
+      } catch {
+        // an aborted or failed reading: nothing changes
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
 
     const schedule = (seconds: number) => {
       if (!cancelled) timer = setTimeout(run, seconds * 1000);
@@ -218,6 +261,10 @@ export function useMasteryData({
           lastOkAt = Date.now();
           setNow(Date.now());
           setStatus({ state: "live", updatedAt: Date.now(), partial: false });
+          if (autoLevel && agentId && Date.now() - lastLevelAt >= LEVEL_EVERY_MS) {
+            lastLevelAt = Date.now(); // set first, so a failing lookup is not asked again until the next round
+            void readLevel();
+          }
           schedule(refresh);
         } else {
           errors += 1;
@@ -260,12 +307,13 @@ export function useMasteryData({
       cancelled = true;
       if (timer) clearTimeout(timer);
       controller?.abort();
+      levelController?.abort();
       document.removeEventListener("visibilitychange", onVisible);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [identity, sample, refresh, debounceMs, agentId, agentName, bonusPct, currentLevel, mpIntoLevel]);
+  }, [identity, sample, refresh, debounceMs, agentId, agentName, bonusPct, currentLevel, mpIntoLevel, autoLevel]);
 
-  const liveData = useMemo(() => computeMasteryState(startConfig, matches), [startConfig, matches]);
+  const liveData = useMemo(() => computeMasteryState(startConfig, matches, autoLevel ? calibration.adjustMp : 0), [startConfig, matches, autoLevel, calibration.adjustMp]);
 
   return {
     data: sample ? sampleData : liveData,
