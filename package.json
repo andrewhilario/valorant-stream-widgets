@@ -11,28 +11,31 @@
     "preview": "node scripts/build.mjs && opennextjs-cloudflare preview",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "verify": "npm run lint && npm run typecheck && npm test",
     "test": "vitest run",
     "check:api": "node scripts/check-api.mjs",
     "check:seo": "node scripts/check-seo.mjs",
-    "check:agents": "node scripts/check-agents.mjs",
     "stats": "node scripts/stats.mjs"
   },
   "dependencies": {
-    "lucide-react": "^1.49.0",
-    "next": "^16.3.7",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "lucide-react": "^1.88.0",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@fontsource/space-grotesk": "^5.3.0",
-    "@opennextjs/cloudflare": "^1.20.8",
-    "@types/node": "^22.20.4",
-    "@types/react": "^19.3.0",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "@opennextjs/cloudflare": "^1.20.20",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.0",
     "typescript": "~5.9.3",
-    "vitest": "^5.0.2",
-    "wrangler": "^4.147.0"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
   },
   "browserslist": [
     "chrome >= 100",

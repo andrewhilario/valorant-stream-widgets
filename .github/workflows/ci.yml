@@ -1,0 +1,37 @@
+name: CI
+
+# What has to be true before a change is worth deploying: it lints, type-checks, passes the unit tests, builds for Cloudflare,
+# and the built pages pass the SEO audit. Cloudflare's own build runs the same gate (scripts/build.mjs), so a push that fails
+# here would not have deployed anyway.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      # The build downloads the Google Fonts and fills the Worker's cache; the SEO audit then reads the pages it made.
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://valwidgets.live
+      - run: npm run check:seo

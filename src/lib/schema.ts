@@ -124,7 +124,6 @@ export function sanitizeValue(control: Control, raw: unknown): ConfigValue {
     case "text": {
       if (typeof raw !== "string") return control.default;
       // Not trimmed: this runs on every keystroke, and "a b" passes through "a " on its way.
-      // eslint-disable-next-line no-control-regex
       return raw.replace(/[\u0000-\u001f\u007f]/g, "").slice(0, control.maxLength);
     }
     case "choice": {

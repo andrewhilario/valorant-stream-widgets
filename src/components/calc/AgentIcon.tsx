@@ -22,6 +22,8 @@ export function AgentIcon({
     return <span className={`${classes} agenticon--blank`} style={{ width: size, height: size } as CSSProperties} aria-hidden="true" />;
   }
   return (
+    // A 64 px round portrait from valorant-api.com: next/image's optimiser has nothing to add, and the site is static.
+    // eslint-disable-next-line @next/next/no-img-element
     <img className={classes} src={agent.icon} alt="" width={size} height={size} loading={eager ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer" />
   );
 }

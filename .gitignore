@@ -17,3 +17,11 @@ next-env.d.ts
 .wrangler
 coverage
 .DS_Store
+
+# promo video: the scripts, copy and config are source; what they render is output (about 170 MB). Re-render with the commands in promo/README.md.
+/promo/out/
+/promo/audio/full/
+/promo/audio/short/
+# a separate stream-overlay project that lives under promo/: its renders and the tool's state stay out of this repo
+/promo/overlays/
+.hyperframes/artifacts/

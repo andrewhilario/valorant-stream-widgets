@@ -83,7 +83,7 @@ const COMMON = [
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
 ];
 
-export default (phase: string): NextConfig => {
+const nextConfig = (phase: string): NextConfig => {
   const dev = phase === PHASE_DEVELOPMENT_SERVER;
 
   // The config is loaded by several processes during a build; the flag keeps the warning to one.
@@ -142,3 +142,5 @@ export default (phase: string): NextConfig => {
     },
   };
 };
+
+export default nextConfig;
