@@ -1,0 +1,43 @@
+REDDIT POST FOR r/SIDEPROJECT
+=============================
+
+Attach the video: promo/out/tally-demo-4x5.mp4 (13 seconds, no sound needed).
+Copy each part below on its own. Post it from your own account.
+
+1. TITLE
+--------
+I made a free Valorant rank overlay for streamers, with live theme previews and win/rank-up reactions
+
+2. POST (the text box)
+----------------------
+I stream Valorant on TikTok, and "what rank are you?" comes up in chat every few minutes. So I built an overlay that answers it, then turned it into a site other streamers can use: valwidgets.live
+
+You pick a look in a live editor, copy one link, and paste it into OBS as a Browser Source (the site says TikTok LIVE Studio takes it as a Link source too). It shows your rank, RR, peak rank and session stats (net RR, record, win rate) and updates itself.
+
+What's in it:
+
+- A real live preview: it's the actual widget page in an iframe, so what you see is what OBS renders. Point at a theme card and it tries that theme on before you pick it.
+- Four layouts, including a tall one for vertical streams.
+- Short reactions when a game ends: a pop for a win, something quieter for a loss, a badge swell on a rank change. "Try a game" buttons show them without playing, and there's a switch to turn them off.
+- Colour-blind-safe win/loss colours (blue and orange).
+
+The part I'd most like feedback on is the API key. The rank data comes from the unofficial HenrikDev API, and each key has its own rate limit, so I didn't want one shared key. Every streamer brings their own free key instead. It's saved in their browser and put in the link after a "#", which browsers never send to a server, so the key goes from OBS straight to HenrikDev and never through my site. The whole thing is a static Next.js site with no backend. The catch is that the OBS link contains your key, so you have to treat the link like a password. If you've handled "bring your own key" more gracefully, I'd like to hear how.
+
+Honest caveats: it's Valorant only, you need that free key (the page walks you through it, about a minute), and because the data source is unofficial it can break if that changes. Not affiliated with Riot Games.
+
+You can try the editor right now with sample data, no key needed.
+
+Is the key step the thing that would stop you from using it? What would make setup less annoying?
+
+3. FIRST COMMENT (post it right after, then pin it)
+---------------------------------------------------
+Link: https://valwidgets.live
+
+Fastest way to see it: open the editor and press "Try a game" under the preview, then point at the theme cards in the Look tab. No key needed for that, it runs on sample data.
+
+To use it for real: the Account tab asks for your Riot ID, region and a free HenrikDev key (it links to where you get one). Then copy the link and add it as a Browser Source in OBS. The site's instructions also cover TikTok LIVE Studio, as a Link source.
+
+I'm the one who made it, so tell me what's confusing or broken and I'll fix it.
+
+Before you post: try valwidgets.live once with your own Riot ID and HenrikDev key, change the first line if
+"I stream Valorant on TikTok" isn't true for you, and read r/SideProject's rules in its sidebar.

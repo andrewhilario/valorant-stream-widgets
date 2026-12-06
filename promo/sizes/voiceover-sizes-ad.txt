@@ -1,0 +1,69 @@
+TALLY COMPACT AND MINI AD (27 seconds) - VOICEOVER SCRIPT FOR ELEVENLABS
+====================================================================
+
+Paste it once, generate once, download one audio file. It is plain text, so there are no tags to go wrong.
+
+BEFORE YOU GENERATE
+  - Use the same voice and settings as your last take (Liam, Speed 1.0). The timing below is worked out from that take (about 15.7
+    characters a second), not measured on this script.
+  - Copy everything between the dashed lines.
+
+THE SCRIPT (330 characters)
+----------------------------------------------------------------
+Overlay in the way? Go small.
+Meet Compact. K/D, Act record and win rate, in one small card.
+And Mini. Your rank, and a flame when you're on a streak.
+Tuck them by your facecam or minimap.
+Both glow in your rank's colour.
+Pick Compact or Mini under Layout. K/D is your last ten games.
+It's free. Val Widgets dot live, link in bio.
+----------------------------------------------------------------
+
+AFTER YOU GENERATE
+  It should come out at about 26 seconds, ending a little before the video does (27.3 s). Put it under the video so the first word
+  starts at about 0.2 seconds.
+  If it is a little short or long, stretch it a few percent in your editor (audio speed 0.95 to 1.05) rather than generating again.
+  If it comes out more than a second off, tell me the exact length and I will resize the script.
+  Captions: import compact-mini ad captions from sizes-ad.srt (same timing assumption).
+  If TikTok asks, mark the video as AI-generated content (it is an AI voice).
+
+WHERE EACH LINE LANDS (at the speed of your last take)
+   0.2 s   "Overlay in the way? Go small."             the chat bubbles; the headline is at 1.35 s   (ends 2.0 s)
+   2.8 s   "Meet Compact. K/D, Act record and win ..." the Compact card rises (3.2 s); the three chips from 4.0 s   (ends 6.7 s)
+   6.9 s   "And Mini. Your rank, and a flame when ..." the Mini card (7.2 s); the win plays at 8.5 s and the flame lights up   (ends 10.5 s)
+  10.9 s   "Tuck them by your facecam or minimap."     the example layout: Mini by the facecam at 11.8 s, Compact in the corner at 12.3 s   (ends 13.3 s)
+  15.2 s   "Both glow in your rank's colour."          Diamond, then Immortal at 16.6 s, then Radiant at 18.0 s   (ends 17.2 s)
+  19.4 s   "Pick Compact or Mini under Layout. K/D..." "Good to know" rows at 19.6, 20.7, 21.9 and 22.9 s   (ends 23.3 s)
+  24.2 s   "It's free. Val Widgets dot live, link ..." the end card (23.9 s); the voice ends about 27.1 s, the video at 27.3 s   (ends 27.1 s)
+
+HOW IT SHOULD SOUND
+  Friendly and quick, like a streamer talking to chat. Land on "small", "Compact", "Mini" and "flame". The "Good to know" line is the
+  honest part (the record is this Act, K/D is only your last ten games), so say it plainly and don't rush it.
+
+SPELLING
+  Written the way it is said: "Val Widgets dot live" for the address. "K/D" is read out as "K D" by most voices; if yours says
+  "kay slash dee", respell it "K D" and generate again. "colour" is the site's own spelling; the voice reads it the same either way.
+
+MUSIC
+  Pick it in CapCut as before: a light, upbeat track marked "Commercial use OK", set low under the voice. Nothing from Spotify.
+
+THE POST (caption, hashtags, pinned comment)
+----------------------------------------------------------------
+Caption (pick one, keep it short):
+  1. Rank overlay in the way? Tally now has Compact and Mini: small rank cards for your Valorant stream, with K/D, win rate and your win streak. Free, works in OBS and TikTok LIVE Studio. Link in bio.
+  2. New in Tally: Compact and Mini rank layouts. Tuck your rank, RR and win streak next to your facecam or minimap, in your rank's colour. Free. Link in bio.
+
+Hashtags (a few that fit beat a wall of them):
+  #valorant #valorantstreamer #tiktoklive #obs #rankoverlay
+
+Pinned comment:
+  How it works: pick Compact or Mini under Layout in the editor. Compact shows your rank with a rating bar, then K/D (your last ten ranked games), this Act's record and win rate. Mini shows your rank, a thin rating bar and your RR, with a flame once you have two wins in a row. It needs a free HenrikDev key (the page walks you through it, about a minute). The numbers in the video are demo data, and the example stream with the facecam and minimap is a drawing. Tally isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games.
+----------------------------------------------------------------
+
+BEFORE YOU POST
+  - This ad shows the Compact and Mini layouts, which are on the live site only after the update is pushed and deployed. Don't post it
+    before then, or people will look for something they can't find.
+  - The numbers in the video are demo data (the corner says so), the chat is made up, and the "Tuck them in a corner" scene is a drawn
+    example, labelled as one. Before anyone asks, run Compact once with your own key: the Act's wins and games come from HenrikDev
+    matched to the running Act, which is the one part not yet checked against a real account
+    ('npm run check:api -- <name> <tag> <region>' prints it).

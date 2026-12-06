@@ -1,0 +1,28 @@
+1
+00:00:00,200 --> 00:00:02,147
+Overlay in the way? Go small.
+
+2
+00:00:02,800 --> 00:00:06,849
+Meet Compact. K/D, Act record and win rate, in one small card.
+
+3
+00:00:06,900 --> 00:00:10,631
+And Mini. Your rank, and a flame when you're on a streak.
+
+4
+00:00:10,900 --> 00:00:13,357
+Tuck them by your facecam or minimap.
+
+5
+00:00:15,200 --> 00:00:17,338
+Both glow in your rank's colour.
+
+6
+00:00:19,400 --> 00:00:23,449
+Pick Compact or Mini under Layout. K/D is your last ten games.
+
+7
+00:00:24,200 --> 00:00:27,166
+It's free. Val Widgets dot live, link in bio.
+

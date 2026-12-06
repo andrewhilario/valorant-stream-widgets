@@ -1,0 +1,42 @@
+HOW TO USE THE TALLY AGENT MASTERY OVERLAY (the steps, start to finish)
+=======================================================================
+Written 28 October 2026. Use it as a pinned comment, a post, a caption, a Discord message or a short on-screen guide.
+It describes the update where the overlay reads your Act Level from your account (not live until it is pushed).
+
+BEFORE YOU START (one time, about a minute)
+  1. Get a free HenrikDev key. Open https://api.henrikdev.xyz/dashboard/ , sign in, and create a key under API Keys. It starts with HDEV-.
+     (Tally's own help text says "Create a Basic key"; their dashboard button is called "Generate New Key".)
+
+MAKE THE OVERLAY (in the editor on https://valwidgets.live/ )
+  2. At the top, switch from Rank to Agent Mastery.
+  3. Account: type your Riot ID as Name#TAG, pick your region (the Philippines is AP), paste the HDEV- key, and pick PC or Console.
+  4. Agent: pick the agent you will play.
+     - "Read my Act Level from my account" is on by default: it reads your Act Level for that agent, so you do NOT type the level.
+     - Type "MP into this level": the number the progress bar in the game's Agent Mastery screen shows. Do this right before you play.
+     - Set your target level if you want one.
+  5. Layout and Look: choose Card, Strip, Badge or Stack (Stack is tall and narrow, for a vertical TikTok). Press the Try buttons under the
+     preview to see the MP gain and level-up animations.
+  6. Copy the link.
+
+PUT IT ON STREAM
+  7. OBS, Streamlabs or TikTok LIVE Studio: add a Browser source (Streamlabs: Sources, +, Browser Source) and paste the link. Use the size the
+     editor shows under the preview. The link contains your key, so do not show it on stream.
+
+PLAY
+  8. Open the overlay, then play on that agent. After each finished match (a minute or two later, never during a match) it adds that match's
+     estimated MP, with a pop, and a level-up animation when you level up. A reload keeps the total.
+  9. A few minutes after a match it checks your account's level. If the level it shows is different, it takes your account's level and starts
+     that level at 0 MP. To get an exact bar back, type your MP again (that starts a new count).
+
+GOOD TO KNOW (say it plainly, it is the disclaimer)
+  - The numbers are estimates, close enough to track your levels. Riot has not published how Performance Score counts.
+  - It reads your Act Level, not your MP: HenrikDev does not send MP. So the MP you type is the starting point.
+  - It also counts game modes that do not earn Mastery Points (like Deathmatch) if you play them on that agent.
+  - HenrikDev's level lookup is still a beta. If it fails, the overlay uses the level you typed, and carries on.
+  - Switch "Read my Act Level from my account" off to type the level yourself, as before.
+  - Tally is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games.
+
+IF SOMETHING LOOKS WRONG
+  - Wrong level at the start: switch the reading off, type the level from the game, and tell us what it showed.
+  - Nothing changes after a match: wait two minutes, check the agent is the one you picked, and that the Riot ID and key are filled in.
+  - MP drifting: type your MP again from the game's Agent Mastery screen.

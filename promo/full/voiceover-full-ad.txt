@@ -1,0 +1,68 @@
+TALLY FULL LAYOUT AD (28 seconds) - VOICEOVER SCRIPT FOR ELEVENLABS
+====================================================================
+
+Paste it once, generate once, download one audio file. It is plain text, so there are no tags to go wrong.
+
+BEFORE YOU GENERATE
+  - Use the same voice and settings as your last take (Liam, Speed 1.0). The timing below is worked out from that take (about 15.7
+    characters a second), not measured on this script.
+  - Copy everything between the dashed lines.
+
+THE SCRIPT (366 characters)
+----------------------------------------------------------------
+Chat keeps asking your K/D?
+Every single stream.
+Meet the new Full layout.
+Your K/D, Act record and win streak.
+It glows in your rank's colour, from Diamond to Radiant.
+Win a game and the streak grows.
+Rank up, and everyone sees it.
+Pick Full under Layout. Record and win rate are this Act's. K/D is your last ten games.
+It's free. Val Widgets dot live, link in bio.
+----------------------------------------------------------------
+
+AFTER YOU GENERATE
+  It should come out at about 27 seconds, ending half a second before the video does (27.9 s). Put it under the video so the first
+  word starts at about 0.2 seconds.
+  If it is a little short or long, stretch it a few percent in your editor (audio speed 0.95 to 1.05) rather than generating again.
+  If it comes out more than a second off, tell me the exact length and I will resize the script.
+  If TikTok asks, mark the video as AI-generated content (it is an AI voice).
+
+WHERE EACH LINE LANDS (at the speed of your last take)
+  0.2 s   "Chat keeps asking your K/D?"                     the chat bubbles; the headline is at 1.6 s
+  2.0 s   "Every single stream."                            the chat keeps going
+  3.4 s   "Meet the new Full layout."                       the Full card rises (3.6 s)
+  5.1 s   "Your K/D, Act record and win streak."            the four chips pop in from 4.5 s
+  7.6 s   "It glows in your rank's colour, from Diamond..." Diamond to Immortal at 9.0 s, to Radiant at 10.5 s
+  11.8 s  "Win a game and the streak grows."                the win plays at 12.9 s: "2 win streak"
+  15.0 s  "Rank up, and everyone sees it."                  "...and when you rank up" at 15.2 s, the rank-up at 15.7 s
+  18.0 s  "Pick Full under Layout. Record and win rate..."  "Good to know" rows at 18.3, 19.5 and 22.1 s
+  24.6 s  "It's free. Val Widgets dot live, link in bio."   the end card (24.4 s); the voice ends about 27.5 s
+
+HOW IT SHOULD SOUND
+  Friendly and quick, like a streamer talking to chat. Land on "K/D", "glows" and "streak". The "Good to know" line is the honest
+  part (the record is this Act, K/D is only your last ten games), so say it plainly and don't rush it.
+
+SPELLING
+  Written the way it is said: "Val Widgets dot live" for the address. "K/D" is read out as "K D" by most voices; if yours says
+  "kay slash dee", respell it "K D" and generate again. "colour" is the site's own spelling; the voice reads it the same either way.
+
+THE POST (caption, hashtags, pinned comment)
+----------------------------------------------------------------
+Caption (pick one, keep it short):
+  1. Chat keeps asking your K/D? The new Full layout shows your rank, K/D, this Act's record and your win streak on stream. Free, works in OBS and TikTok LIVE Studio. Link in bio.
+  2. New in Tally: a big Full rank card for your Valorant stream. K/D, win rate, this Act's record and your win streak, in your rank's colour. Free. Link in bio.
+
+Hashtags (a few that fit beat a wall of them):
+  #valorant #valorantstreamer #tiktoklive #obs #rankoverlay
+
+Pinned comment:
+  How it works: pick Full under Layout in the editor. The record and win rate are for the current Act, the K/D is over your last ten ranked games, and the win streak shows once you have two wins in a row (until then it shows your last game's RR). It needs a free HenrikDev key (the page walks you through it, about a minute). The numbers in the video are demo data. Tally isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games.
+----------------------------------------------------------------
+
+BEFORE YOU POST
+  - This ad shows the Full layout, which is on the live site only after the update is pushed and deployed. Don't post it before then,
+    or people will look for something they can't find.
+  - The numbers in the video are demo data (the corner says so). Before anyone asks, run it once with your own key: that checks
+    the Act name and the record match your real account (the Act's wins and games come from HenrikDev matched to the running Act,
+    which is the one part not yet checked against a real account; `npm run check:api -- <name> <tag> <region>` prints it).

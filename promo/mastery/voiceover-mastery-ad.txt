@@ -1,0 +1,77 @@
+TALLY MASTERY OVERLAY AD (30 seconds) - VOICEOVER SCRIPT FOR ELEVENLABS
+========================================================================
+Updated 28 October 2026 for the new "Read my Act Level from my account" setting: one voice line, two screens and the post text changed.
+The previous version of the video is kept in promo/out/superseded/.
+
+Paste it once, generate once, download one audio file. It is plain text, so there are no tags to go wrong.
+
+BEFORE YOU GENERATE
+  - Use the same voice and settings as your last take (Liam, Speed 1.0). The length is worked out from that take.
+  - Copy everything between the dashed lines.
+
+THE SCRIPT (458 characters)
+----------------------------------------------------------------
+Chat keeps asking your level?
+Every single stream.
+Meet Tally. Track your Agent Mastery live.
+Plus a vertical layout for TikTok.
+Win a match and watch the MP roll in.
+And when you level up, everyone sees it.
+Your grind, live.
+Add your Riot I.D., pick your agent, paste one link.
+Level reads itself. Type your MP.
+It adds MP after each finished match.
+The numbers are estimates, close enough to track your levels.
+It's free.
+Val Widgets dot live, link in bio.
+----------------------------------------------------------------
+
+AFTER YOU GENERATE
+  It should come out at about 29 seconds, ending half a second before the video does. Put it under the video so the first word
+  starts at about 0.2 seconds.
+  If it is a little short or long, stretch it a few percent in your editor (audio speed 0.95 to 1.05) rather than generating again.
+  If it comes out more than a second off, tell me the exact length and I will resize the script.
+  If TikTok asks, mark the video as AI-generated content (it is an AI voice).
+
+WHERE EACH LINE LANDS (at the speed of your last take)
+  0.2 s   "Chat keeps asking your level?"                 the chat bubbles; the headline is at 1.6 s
+  2.1 s   "Every single stream."                          the chat keeps going
+  3.5 s   "Meet Tally. Track your Agent Mastery live."    the widget rises (3.8 s)
+  6.2 s   "Plus a vertical layout for TikTok."            the vertical layout appears at 5.9 s
+  8.4 s   "Win a match and watch the MP roll in."         the MP gain plays at 8.9 s
+  10.8 s  "And when you level up, everyone sees it."      the LEVEL UP tag is at 11.8 s
+  13.5 s  "Your grind, live."                             the level-up tag fades out
+  14.6 s  "Add your Riot I.D., pick your agent, ..."      the three steps appear from 14.9 s (step 2 now says "your level reads itself, you type the MP")
+  18.0 s  "Level reads itself. Type your MP."             "Good to know" starts at 17.9 s; this row is on screen at 18.4 s
+  20.2 s  "It adds MP after each finished match."         that row appears at 19.8 s
+  22.6 s  "The numbers are estimates, close enough..."    the amber "Estimates" row appears at 22.8 s (the row "Fixes itself if it drifts" is on screen only, at 21.4 s)
+  26.6 s  "It's free."                                    the end card (26.3 s)
+  27.3 s  "Val Widgets dot live, link in bio."            the address is on screen from 26.9 s; the voice ends about 29.4 s
+
+HOW IT SHOULD SOUND
+  Friendly and quick, like a streamer talking to chat. Land on "level", "estimates" and "close enough". The estimates line is the
+  disclaimer, so say it plainly and don't rush it.
+
+SPELLING
+  Written the way it is said: "Val Widgets dot live" for the address, "I.D." so the letters are read out. If a voice says "live"
+  to rhyme with "give" in "Track your Agent Mastery live" or "Your grind, live", respell it "lyve" and generate again.
+
+THE POST (caption, hashtags, pinned comment)
+----------------------------------------------------------------
+Caption (pick one, keep it short):
+  1. Chat keeps asking your Mastery level? This tracks it live in OBS, Streamlabs or TikTok LIVE Studio. Free, no Tally account. It reads your Act Level from your account, you type the MP, and it adds MP after each finished match. Estimates, close enough to track your levels. Link in bio.
+  2. Free Agent Mastery overlay for your Valorant stream: your Act Level reads itself, you type your MP, play, and it adds the MP after each finished match. Estimates, close enough to track your levels. Link in bio.
+
+Hashtags (a few that fit beat a wall of them):
+  #valorant #agentmastery #tiktoklive #obs #valorantstreamer
+
+Pinned comment:
+  How it works: it reads your Act Level for the agent you pick from your account (HenrikDev's level lookup, still a beta: if it can't read it, it uses the level you type), and you type the MP the game shows right before you play. It adds every match that finishes after you open it, on the agent you pick, a minute or two after the match ends. A few minutes after a match it checks your account's level again and fixes the count if it's off, restarting that level at 0 MP. It can't read your MP, and the MP are estimates: Riot hasn't published how Performance Score counts. Needs a free HenrikDev key (the page walks you through it, about a minute). Tally isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games.
+----------------------------------------------------------------
+
+BEFORE YOU POST
+  - Do not post until the update is live on valwidgets.live (it is only on your computer now, until you say "push" and the site rebuilds).
+    The video and the captions say the level reads itself, and the live site must do that when people try it.
+  - The numbers in the video are demo data (the corner says so). Run the site once with your own key and play one real game with the
+    overlay on, so you know it works before anyone asks. The level reading has never been tried with a real account: if it shows a
+    wrong level, switch "Read my Act Level from my account" off, type the level yourself, and tell me what it showed.

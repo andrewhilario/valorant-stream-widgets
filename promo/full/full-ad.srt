@@ -1,0 +1,40 @@
+1
+00:00:00,200 --> 00:00:01,900
+Chat keeps asking your K/D?
+
+2
+00:00:02,000 --> 00:00:03,300
+Every single stream.
+
+3
+00:00:03,400 --> 00:00:05,000
+Meet the new Full layout.
+
+4
+00:00:05,100 --> 00:00:07,400
+Your K/D, Act record
+and win streak.
+
+5
+00:00:07,600 --> 00:00:11,200
+It glows in your rank's colour,
+from Diamond to Radiant.
+
+6
+00:00:11,800 --> 00:00:13,800
+Win a game and the streak grows.
+
+7
+00:00:15,000 --> 00:00:16,900
+Rank up, and everyone sees it.
+
+8
+00:00:18,000 --> 00:00:23,500
+Pick Full under Layout.
+Record and win rate are this Act's.
+K/D is your last ten games.
+
+9
+00:00:24,600 --> 00:00:27,500
+It's free. Val Widgets dot live,
+link in bio.

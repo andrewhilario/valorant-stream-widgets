@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Fake dashboard (test only, fake key)</title>
+<style>
+  body { font: 16px system-ui, sans-serif; margin: 24px; background: #fff; color: #111; }
+  .row { margin: 12px 0; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+  label { display: block; font-size: 12px; color: #555; margin-bottom: 4px; }
+  code, input, textarea { font: 15px ui-monospace, Consolas, monospace; }
+  input, textarea { width: 100%; box-sizing: border-box; }
+  #toast { position: fixed; right: 20px; bottom: 20px; background: #222; color: #fff; padding: 12px 16px; border-radius: 8px; }
+</style>
+<h1>API Keys</h1>
+<p data-case="control-heading" data-expect="clear">Create a Basic key, then copy it.</p>
+<div class="row"><label>1. in a code element</label><code data-case="code" data-expect="blur">HDEV-00000000-0000-4000-8000-000000000000</code></div>
+<div class="row"><label>2. in a read-only input</label><input data-case="input" data-expect="blur" readonly value="HDEV-00000000-0000-4000-8000-000000000000" /></div>
+<div class="row"><label>3. in a textarea</label><textarea data-case="textarea" data-expect="blur" rows="2" readonly>HDEV-00000000-0000-4000-8000-000000000000</textarea></div>
+<div class="row"><label>4. split over three spans</label><div data-case="split" data-expect="blur"><span>HDEV-</span><span>00000000-0000-4000-</span><span>8000-000000000000</span></div></div>
+<div class="row"><label>5. input value set by a script (no attribute)</label><input data-case="scripted-input" data-expect="blur" readonly id="late" /></div>
+<div class="row"><label>6. in an open shadow root</label><div id="host"></div></div>
+<div class="row"><label>7. in a same-origin iframe</label><iframe id="frame" style="width: 100%; height: 56px; border: 0" srcdoc="<body style='font: 15px monospace'><p data-case='iframe' data-expect='blur'>HDEV-00000000-0000-4000-8000-000000000000</p></body>"></iframe></div>
+<div class="row"><label>8. an email address</label><span data-case="email" data-expect="blur">fake.person@example.com</span></div>
+<div class="row"><label>9. an account name (a literal) in a sentence, and in a chip button</label>
+  <p data-case="welcome" data-expect="blur">Welcome back, fake_user! Manage your keys.</p>
+  <button data-case="chip" data-expect="blur"><img alt="" width="24" height="24" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23e33'/%3E%3C/svg%3E" /> <span>fake_user</span></button></div>
+<div class="row"><label>10. a partly masked token, as the dashboard lists them</label><span data-case="masked" data-expect="blur">HDEV-ab1••••••••••••••••09f8</span> <span data-case="masked-dots" data-expect="blur">HDEV-ab1....09f8</span></div>
+<div class="row"><label>control: must stay sharp</label><button data-case="control-button" data-expect="clear">Create key</button> <span data-case="control-text" data-expect="clear">Basic, 30 requests per minute</span></div>
+<script>
+  document.getElementById("host").attachShadow({ mode: "open" }).innerHTML = '<p data-case="shadow" data-expect="blur">HDEV-00000000-0000-4000-8000-000000000000</p>';
+  setTimeout(() => {
+    document.getElementById("late").value = "HDEV-00000000-0000-4000-8000-000000000000";
+  }, 700);
+  setTimeout(() => {
+    const toast = document.createElement("div");
+    toast.id = "toast";
+    toast.setAttribute("data-case", "toast");
+    toast.setAttribute("data-expect", "blur");
+    toast.textContent = "Copied HDEV-00000000-0000-4000-8000-000000000000";
+    document.body.appendChild(toast);
+  }, 1200);
+</script>

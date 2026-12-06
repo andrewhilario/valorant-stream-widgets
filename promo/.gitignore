@@ -1,0 +1,4 @@
+# Intermediate files. render.mjs and assemble.mjs make them again.
+out/frames/
+out/clips/
+out/sheets/

@@ -1,0 +1,36 @@
+TALLY KEY TUTORIAL (13.4 seconds) - VOICEOVER SCRIPT FOR ELEVENLABS
+====================================================================
+
+Paste it once, generate once, download one audio file. It is plain text, so there are no tags to go wrong.
+
+BEFORE YOU GENERATE
+  - Use the same voice and settings as your last take (Liam, Speed 1.0). The length is worked out from that take.
+  - Copy everything between the dashed lines.
+
+THE SCRIPT (201 characters)
+----------------------------------------------------------------
+Sign in to Henrik Dev with Discord. It's free.
+Click API Keys on the left.
+First time? Hit Generate New Key, top right.
+Fill in the form, then copy your key with this icon.
+And never show it on stream.
+----------------------------------------------------------------
+
+AFTER YOU GENERATE
+  It should come out at about 13 seconds, ending a few tenths of a second before the video does. Put it under the video so the
+  first word starts at about 0.2 seconds.
+  If it is a little short or long, stretch it a few percent in your editor (audio speed 0.95 to 1.05) rather than generating again.
+  If it comes out more than half a second off, tell me the exact length and I will resize the script (or lengthen the video's
+  last moment, which is easy).
+  If TikTok asks, mark the video as AI-generated content (it is an AI voice).
+
+WHERE EACH LINE LANDS (at the speed of your last take)
+  0.2 s   "Sign in to Henrik Dev with Discord. It's free."   the dashboard, with the address under it
+  3.2 s   "Click API Keys on the left."                      "API Keys" is said just as the ring appears at 4.0 s; the click is at 4.5 s
+  5.0 s   "First time? Hit Generate New Key, top right."     the button is on screen from about 6 s; "Generate New Key" lands as the cursor arrives
+  7.8 s   "Fill in the form, then copy your key..."          "Copy your key" appears at 8.9 s; the cursor reaches the copy icon at 10.7 s
+  11.2 s  "And never show it on stream."                     the "Copied" tag is at 11.3 s; the line ends about 13.0 s
+
+WHY IT IS WRITTEN THIS WAY
+  "Henrik Dev" is spelled the way it is said (the address is on screen, so it is not read out). The words fill the video on their
+  own, with no pause tags, because the model you used last time ignored them.

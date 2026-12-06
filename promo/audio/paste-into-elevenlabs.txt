@@ -1,0 +1,42 @@
+TALLY AD - VOICEOVER SCRIPT FOR ELEVENLABS
+==========================================
+
+Paste it once, generate once, download one audio file. It is plain text, so there are no tags to go wrong, and it is long
+enough to come out about as long as the ad.
+
+BEFORE YOU GENERATE
+  - Use the same voice and settings as your last take (Speed 1.0). The length is worked out from that take.
+  - Copy everything between the dashed lines.
+
+THE AD (27.8 seconds)
+----------------------------------------------------------------
+Chat keeps asking your rank?
+Every single stream.
+Meet Tally, a free Valorant rank overlay.
+Plus a vertical layout for TikTok.
+Pick a look and preview it live.
+Hover any theme to try it, then click to keep it.
+Then watch it react when you win.
+A pop and a pass of light.
+And when you rank up, the badge swells and the new rank rises in.
+Add your I.D., pick a look, paste one link.
+It's free.
+Val Widgets dot live, link in bio.
+----------------------------------------------------------------
+
+AFTER YOU GENERATE
+  It should come out at about 27 seconds. Put it under the video so the first word starts at about 0.2 seconds.
+  If it is a little short or long, stretch it a few percent in your editor (audio speed 0.95 to 1.05) rather than generating again.
+
+
+THE 15-SECOND CUT (14.9 seconds) - only if you want that version too
+----------------------------------------------------------------
+Chat keeps asking your rank?
+Meet Tally, a free Valorant rank overlay.
+Plus a vertical layout.
+Pick a look and preview it live.
+Then watch it react when you win.
+A pop and a pass of light.
+Val Widgets dot live, link in bio.
+----------------------------------------------------------------
+  It should come out at about 14 seconds.
