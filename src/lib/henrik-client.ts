@@ -7,6 +7,7 @@
 import { normalizeAgentMastery, normalizeAgentMasteryDetail, type AgentMastery, type MasteryAccount } from "./agent-mastery";
 import { normalizeHistory, normalizeMmr, ShapeError } from "./henrik-normalize";
 import { normalizeMatches, summariseKd, type Me } from "./matches";
+import { errorCodeFor, retryAfterSeconds } from "./polling";
 import type { KdSummary, RankData, RankError, RankErrorCode, RankResponse } from "./rank-types";
 import type { Platform, Region } from "./riot";
 import { buildSnapshot, type Snapshot } from "./snapshot";
@@ -38,6 +39,9 @@ export const fail = (code: RankErrorCode, retryAfter?: number): RankError => ({
   ...(retryAfter ? { retryAfter } : {}),
 });
 
+/** The part of every HenrikDev address that says whose numbers these are. */
+const whoOf = ({ region, platform, name, tag }: Lookup) => `${region}/${platform}/${encodeURIComponent(name)}/${encodeURIComponent(tag)}`;
+
 type Raw = { status: number; json: unknown; retryAfter?: number };
 
 async function get(path: string, key: string, outer?: AbortSignal): Promise<Raw> {
@@ -53,9 +57,7 @@ async function get(path: string, key: string, outer?: AbortSignal): Promise<Raw>
       cache: "no-store",
     });
 
-    // HenrikDev exposes its rate-limit headers to browsers; seconds until the window resets.
-    const reset = res.headers.get("ratelimit-reset") ?? res.headers.get("x-ratelimit-reset");
-    const retryAfter = reset && /^\d+$/.test(reset) ? Number(reset) : undefined;
+    const retryAfter = retryAfterSeconds(res.headers);
 
     let json: unknown = null;
     try {
@@ -70,14 +72,6 @@ async function get(path: string, key: string, outer?: AbortSignal): Promise<Raw>
   }
 }
 
-function codeFor(status: number): RankErrorCode {
-  if (status === 401 || status === 403) return "bad_key";
-  if (status === 404) return "not_found";
-  if (status === 400) return "bad_request";
-  if (status === 429) return "rate_limited";
-  return "upstream";
-}
-
 /**
  * One rank lookup: current rank and recent history, two requests.
  * Resolves with a typed error for anything the service said; rejects only when the
@@ -88,8 +82,8 @@ export async function fetchRank(lookup: Lookup, signal?: AbortSignal): Promise<R
   if (!key) return fail("no_key");
   if (!looksLikeKey(key)) return fail("bad_key");
 
-  const { region, platform, name, tag } = lookup;
-  const who = `${region}/${platform}/${encodeURIComponent(name)}/${encodeURIComponent(tag)}`;
+  const { name, tag } = lookup;
+  const who = whoOf(lookup);
 
   try {
     const [mmr, history] = await Promise.all([
@@ -97,7 +91,7 @@ export async function fetchRank(lookup: Lookup, signal?: AbortSignal): Promise<R
       get(`/valorant/v2/mmr-history/${who}`, key, signal),
     ]);
 
-    if (mmr.status !== 200) return fail(codeFor(mmr.status), mmr.retryAfter);
+    if (mmr.status !== 200) return fail(errorCodeFor(mmr.status), mmr.retryAfter);
 
     const core = normalizeMmr(mmr.json, { name, tag });
 
@@ -138,8 +132,7 @@ export async function fetchSnapshot(lookup: Lookup, signal?: AbortSignal): Promi
   if (!key) return fail("no_key");
   if (!looksLikeKey(key)) return fail("bad_key");
 
-  const { region, platform, name, tag } = lookup;
-  const who = `${region}/${platform}/${encodeURIComponent(name)}/${encodeURIComponent(tag)}`;
+  const who = whoOf(lookup);
 
   const matchesRequest = get(`/valorant/v4/matches/${who}?mode=competitive&size=${MATCH_COUNT}`, key, signal).catch(
     (err: unknown) => {
@@ -165,7 +158,7 @@ async function masteryLookup<T>(path: string, lookup: Lookup, read: (json: unkno
   if (!looksLikeKey(key)) return fail("bad_key");
   try {
     const raw = await get(path, key, signal);
-    if (raw.status !== 200) return fail(codeFor(raw.status), raw.retryAfter);
+    if (raw.status !== 200) return fail(errorCodeFor(raw.status), raw.retryAfter);
     return { ok: true, fetchedAt: Date.now(), ...read(raw.json) };
   } catch (err) {
     if (signal?.aborted) throw err;
@@ -174,8 +167,6 @@ async function masteryLookup<T>(path: string, lookup: Lookup, read: (json: unkno
     throw err;
   }
 }
-
-const whoOf = ({ region, platform, name, tag }: Lookup) => `${region}/${platform}/${encodeURIComponent(name)}/${encodeURIComponent(tag)}`;
 
 /**
  * Every agent's Mastery for an account: one request to HenrikDev's agent-mastery endpoint (added in its v4.10.0, still BETA, so it can change or
@@ -198,11 +189,10 @@ export async function fetchKd(lookup: Lookup, me: Me, signal?: AbortSignal): Pro
   const key = lookup.key.trim();
   if (!key) return fail("no_key");
   if (!looksLikeKey(key)) return fail("bad_key");
-  const { region, platform, name, tag } = lookup;
-  const who = `${region}/${platform}/${encodeURIComponent(name)}/${encodeURIComponent(tag)}`;
+  const who = whoOf(lookup);
   try {
     const raw = await get(`/valorant/v4/matches/${who}?mode=competitive&size=${MATCH_COUNT}`, key, signal);
-    if (raw.status !== 200) return fail(codeFor(raw.status), raw.retryAfter);
+    if (raw.status !== 200) return fail(errorCodeFor(raw.status), raw.retryAfter);
     return { ok: true, fetchedAt: Date.now(), kd: summariseKd(normalizeMatches(raw.json, me)) };
   } catch (err) {
     if (signal?.aborted) throw err;

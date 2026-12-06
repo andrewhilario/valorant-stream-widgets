@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CurrentAct } from "@/lib/act-record";
 import { fetchKd, fetchRank } from "@/lib/henrik-client";
+import { backoffSeconds } from "@/lib/polling";
 import type { PreviewStatus } from "@/lib/preview";
 import type { KdSummary, RankData } from "@/lib/rank-types";
 import { fetchCurrentAct } from "@/lib/seasons";
@@ -30,14 +31,8 @@ type Options = {
   act?: boolean;
 };
 
-const MAX_BACKOFF_SECONDS = 300;
 /** The K/D is over the last ten games, which change slowly, and every lookup counts against the streamer's own key: ask again every three minutes. */
 const KD_EVERY_MS = 3 * 60_000;
-
-function backoff(errors: number, refresh: number, retryAfter?: number): number {
-  const base = Math.max(30, refresh, retryAfter ?? 0);
-  return Math.min(MAX_BACKOFF_SECONDS, base * 2 ** Math.min(errors - 1, 3));
-}
 
 /**
  * Polls HenrikDev with the streamer's key. On failure it keeps showing the last
@@ -74,10 +69,15 @@ export function useRankData({ riotId, region, platform, apiKey, refresh, sample,
 
   const sampleData = useMemo(() => (sample ? sampleRank(Date.now(), sample) : null), [sample]);
 
+  // A different account, key or source starts from nothing. Changing only how often to look (the Refresh slider) or whether to ask
+  // for the K/D restarts the polling below but keeps what is on screen, so the preview doesn't blank and refill.
   useEffect(() => {
     setData(null);
     setKd(null);
+    setStatus({ state: sample ? "sample" : "idle" });
+  }, [identity, sample]);
 
+  useEffect(() => {
     if (sample) {
       setStatus({ state: "sample" });
       return;
@@ -137,13 +137,13 @@ export function useRankData({ riotId, region, platform, apiKey, refresh, sample,
         } else {
           errors += 1;
           setStatus({ state: "error", code: result.code, message: result.message, retryAfter: result.retryAfter });
-          schedule(backoff(errors, refresh, result.retryAfter));
+          schedule(backoffSeconds(errors, refresh, result.retryAfter));
         }
       } catch (err) {
         if (cancelled || (err instanceof DOMException && err.name === "AbortError")) return;
         errors += 1;
         setStatus({ state: "error", code: "network", message: "Couldn't reach the data service. Check your connection." });
-        schedule(backoff(errors, refresh));
+        schedule(backoffSeconds(errors, refresh));
       }
     }
 
@@ -156,7 +156,8 @@ export function useRankData({ riotId, region, platform, apiKey, refresh, sample,
     };
     document.addEventListener("visibilitychange", onVisible);
 
-    setStatus({ state: "loading" });
+    // Nothing to show yet means "loading"; a restart with numbers already on screen (or a known problem) keeps saying what it said.
+    setStatus((prev) => (prev.state === "live" || prev.state === "error" ? prev : { state: "loading" }));
     timer = setTimeout(run, debounceMs);
 
     return () => {

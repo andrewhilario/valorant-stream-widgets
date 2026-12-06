@@ -5,7 +5,7 @@ import { actRecord, type CurrentAct } from "@/lib/act-record";
 import type { KdSummary, RankData } from "@/lib/rank-types";
 import { computeSession, currentStreak } from "@/lib/session";
 import { progressFor, tierFamily, tierStep } from "@/lib/tiers";
-import { flagVisible, type RankConfig } from "./definition";
+import { flagVisible, hasLayoutGlow, isRichLayout, type RankConfig } from "./definition";
 import { REACTION_MS, type Reaction, type ReactionKind } from "./reactions";
 import { resolveTheme, tierColor, tierTone } from "./themes";
 import "./widget.css";
@@ -193,6 +193,11 @@ export function RankWidget({ config, data, icons, now, ready, reaction = null, k
   );
 
   const full = config.layout === "full" || config.layout === "fullstack";
+  const compact = config.layout === "compact";
+  const mini = config.layout === "mini";
+  // Full, Full stack and Compact draw the Act's K/D and record tiles; those three and Mini carry the tier glow.
+  const rich = isRichLayout(config.layout);
+  const glow = hasLayoutGlow(config.layout);
   const record = useMemo(() => actRecord(data?.seasons, act), [data, act]);
   const streak = useMemo(() => currentStreak(data?.history ?? []), [data]);
 
@@ -200,36 +205,37 @@ export function RankWidget({ config, data, icons, now, ready, reaction = null, k
     ...theme.vars,
     "--w-scale": config.scale / 100,
     "--w-tier": tierColor(family, theme.surface),
-    ...(full ? { "--w-tier-glow": tierTone(family, theme.surface, 0.5), "--w-tier-soft": tierTone(family, theme.surface, 0.2) } : {}),
+    ...(glow ? { "--w-tier-glow": tierTone(family, theme.surface, 0.5), "--w-tier-soft": tierTone(family, theme.surface, 0.2) } : {}),
   } as CSSProperties;
 
   const show = (flag: string) => flagVisible(config, flag);
   const progress = current ? progressFor(tierId, current.rr) : ({ kind: "none" } as const);
-  const badgeSize = full ? "hero" : config.layout === "card" ? "lg" : config.layout === "stack" ? "xl" : "md";
+  const badgeSize = full ? "hero" : config.layout === "card" || compact ? "lg" : config.layout === "stack" ? "xl" : "md";
 
   // ── Stats row ──────────────────────────────────────────────────────────
   const stats: Stat[] = [];
   const dash = "—";
-  if (full) {
-    // The Full layout's tiles: K/D from the last ranked games, and the record and win rate of the Act that is running.
+  if (rich) {
+    // The Full layouts' tiles (Compact has the same three, in one small row, with no icons and no captions under the numbers):
+    // K/D from the last ranked games, and the record and win rate of the Act that is running.
     if (show("kd")) {
       stats.push({
         key: "kd",
         label: "K/D",
-        icon: "kd",
+        icon: full ? "kd" : undefined,
         value: (
           <span className="w__num" data-tone="tier">
             {kd?.value != null ? kd.value.toFixed(2) : dash}
           </span>
         ),
-        sub: kd && kd.games > 0 ? `last ${kd.games} ${kd.games === 1 ? "game" : "games"}` : undefined,
+        sub: full && kd && kd.games > 0 ? `last ${kd.games} ${kd.games === 1 ? "game" : "games"}` : undefined,
       });
     }
     if (show("rec")) {
       stats.push({
         key: "rec",
         label: "W / L",
-        icon: "wl",
+        icon: full ? "wl" : undefined,
         value: record ? (
           <>
             <span className="w__num">{count(record.wins)}</span>
@@ -239,16 +245,16 @@ export function RankWidget({ config, data, icons, now, ready, reaction = null, k
         ) : (
           dash
         ),
-        sub: record ? "this Act" : undefined,
+        sub: full && record ? "this Act" : undefined,
       });
     }
     if (show("wr")) {
       stats.push({
         key: "wr",
-        label: "Winrate",
-        icon: "wr",
+        label: full ? "Winrate" : "WR",
+        icon: full ? "wr" : undefined,
         value: record?.winRate != null ? `${Math.round(record.winRate)}%` : dash,
-        sub: record && record.games > 0 ? `${count(record.games)} games` : undefined,
+        sub: full && record && record.games > 0 ? `${count(record.games)} games` : undefined,
       });
     }
   } else if (show("net")) {
@@ -263,7 +269,7 @@ export function RankWidget({ config, data, icons, now, ready, reaction = null, k
       ),
     });
   }
-  if (!full && show("gl")) {
+  if (!rich && show("gl")) {
     stats.push({
       key: "gl",
       label: "Gained / lost",
@@ -283,14 +289,14 @@ export function RankWidget({ config, data, icons, now, ready, reaction = null, k
       ),
     });
   }
-  if (!full && show("rec")) {
+  if (!rich && show("rec")) {
     stats.push({
       key: "rec",
       label: "Record",
       value: rankKnown ? `${session.wins}W${NBSP}${EN_DASH}${NBSP}${session.losses}L` : dash,
     });
   }
-  if (!full && show("wr")) {
+  if (!rich && show("wr")) {
     stats.push({
       key: "wr",
       label: "Win rate",
@@ -305,12 +311,12 @@ export function RankWidget({ config, data, icons, now, ready, reaction = null, k
     if (progress.kind === "bar") {
       progressBlock = (
         <div className="w__progress">
-          {full && (
+          {rich && (
             <p className="w__pmeta w__pmeta--top">
-              <span>Rank rating</span>
+              <span>{full ? "Rank rating" : "RR"}</span>
               <span>
                 <b>{progress.rr}</b>
-                {NBSP}/{NBSP}100{NBSP}RR
+                {NBSP}/{NBSP}100{full ? `${NBSP}RR` : ""}
               </span>
             </p>
           )}
@@ -318,7 +324,13 @@ export function RankWidget({ config, data, icons, now, ready, reaction = null, k
             {/* Keyed by tier: a new rank starts the bar over, so it appears at its new length instead of sliding back. */}
             <div key={tierId} className="w__fill" style={{ "--p": progress.rr / 100 } as CSSProperties} />
           </div>
-          {config.layout !== "strip" && !full && (
+          {mini && (
+            <span className="w__minirr">
+              <b>{progress.rr}</b>
+              {NBSP}RR
+            </span>
+          )}
+          {config.layout !== "strip" && !rich && !mini && (
             <p className="w__pmeta">
               <span>
                 <b>{progress.rr}</b>
@@ -334,7 +346,7 @@ export function RankWidget({ config, data, icons, now, ready, reaction = null, k
       );
     } else if (progress.kind === "open" && current) {
       progressBlock = (
-        <p className={full ? "w__pmeta w__pmeta--top" : "w__pmeta w__pmeta--solo"}>
+        <p className={rich ? "w__pmeta w__pmeta--top" : mini ? "w__pmeta w__pmeta--mini" : "w__pmeta w__pmeta--solo"}>
           <span>
             <b>{count(current.rr)}</b>
             {NBSP}RR
@@ -354,6 +366,26 @@ export function RankWidget({ config, data, icons, now, ready, reaction = null, k
   }
 
   const delta = current && tierId >= 3 && current.lastChange !== 0 ? current.lastChange : null;
+
+  // Compact and Mini have no foot: a win streak of two or more is a small flame chip (Compact adds the last game's RR beside it).
+  const streakChip = (compact || mini) && show("streak") && streak.kind === "win" && streak.length >= 2;
+  const deltaChip = compact && show("last") && delta !== null;
+  const chips =
+    streakChip || deltaChip ? (
+      <span className="w__chips">
+        {deltaChip && (
+          <span className="w__delta" data-tone={delta > 0 ? "gain" : "loss"}>
+            {signed(delta)}
+          </span>
+        )}
+        {streakChip && (
+          <span className="w__chip">
+            <Icon name="streak" />
+            {streak.length}
+          </span>
+        )}
+      </span>
+    ) : null;
 
   // The Full layout's footer: a win streak of two or more, else the last game's RR.
   let foot: ReactNode = null;
@@ -411,8 +443,24 @@ export function RankWidget({ config, data, icons, now, ready, reaction = null, k
           <Badge tierId={tierId} icons={icons} size={badgeSize} />
           <div className="w__rank">
             {full && <p className="w__kicker">Current rank</p>}
-            <p className="w__tier">{current?.tier ?? dash}</p>
-            {full && progressBlock}
+            {compact && (
+              <p className="w__kicker w__kicker--row">
+                <span className="w__live">
+                  <i className="w__dot" aria-hidden="true" />
+                  Competitive
+                </span>
+                {chips}
+              </p>
+            )}
+            {mini ? (
+              <div className="w__namerow">
+                <p className="w__tier">{current?.tier ?? dash}</p>
+                {chips}
+              </div>
+            ) : (
+              <p className="w__tier">{current?.tier ?? dash}</p>
+            )}
+            {(rich || mini) && progressBlock}
             <p className="w__rr">
               {current && tierId >= 3 ? (
                 <>
@@ -443,7 +491,7 @@ export function RankWidget({ config, data, icons, now, ready, reaction = null, k
           )}
         </header>
 
-        {!full && progressBlock}
+        {!(rich || mini) && progressBlock}
 
         {stats.length > 0 && (
           <dl className="w__stats">

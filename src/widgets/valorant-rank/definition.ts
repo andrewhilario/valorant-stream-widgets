@@ -17,7 +17,9 @@ import {
 export const WIDGET_ID = "valorant-rank";
 export const WIDGET_NAME = "Valorant rank overlay";
 
-export type Layout = "card" | "strip" | "badge" | "stack" | "full" | "fullstack";
+/** Every layout, in the order the picker lists them. Everything else that varies by layout is derived from this and LAYOUT_TRAITS. */
+export const LAYOUT_IDS = ["card", "strip", "badge", "stack", "full", "fullstack", "compact", "mini"] as const;
+export type Layout = (typeof LAYOUT_IDS)[number];
 
 export type RankConfig = {
   riotId: string;
@@ -43,21 +45,42 @@ export type RankConfig = {
   refresh: number;
 };
 
-const LAYOUT_LABELS: Record<Layout, string> = { card: "Card", strip: "Strip", badge: "Badge", stack: "Stack", full: "Full", fullstack: "Full stack" };
-export const layoutLabel = (layout: string) => LAYOUT_LABELS[layout as Layout] ?? "Card";
+/**
+ * What each layout is, in one row. A new layout is a new row here (plus its drawing in Widget.tsx and widget.css), not a hunt through
+ * the code for every `=== "full"`.
+ *  - rich: it draws the Act's record and K/D tiles, so the runtime has to look up the Act and the K/D for it.
+ *  - glow: it carries the rank's own colour as a glow (the rich layouts, and Mini).
+ *  - tall: it is narrow and tall, for a vertical stream.
+ */
+const LAYOUT_TRAITS: Record<Layout, { label: string; rich: boolean; glow: boolean; tall: boolean }> = {
+  card: { label: "Card", rich: false, glow: false, tall: false },
+  strip: { label: "Strip", rich: false, glow: false, tall: false },
+  badge: { label: "Badge", rich: false, glow: false, tall: false },
+  stack: { label: "Stack", rich: false, glow: false, tall: true },
+  full: { label: "Full", rich: true, glow: true, tall: false },
+  fullstack: { label: "Full stack", rich: true, glow: true, tall: true },
+  compact: { label: "Compact", rich: true, glow: true, tall: false },
+  mini: { label: "Mini", rich: false, glow: true, tall: false },
+};
+const traitsOf = (layout: string) => LAYOUT_TRAITS[layout as Layout] as (typeof LAYOUT_TRAITS)[Layout] | undefined;
+export const layoutLabel = (layout: string) => traitsOf(layout)?.label ?? "Card";
+export const isRichLayout = (layout: string) => traitsOf(layout)?.rich ?? false;
+export const hasLayoutGlow = (layout: string) => traitsOf(layout)?.glow ?? false;
+export const isTallLayout = (layout: string) => traitsOf(layout)?.tall ?? false;
 
 /** Which layouts draw each module. The inspector greys out the rest, with a reason. */
 const FLAG_LAYOUTS: Record<string, Layout[]> = {
   peak: ["card", "stack"],
-  progress: ["card", "strip", "badge", "stack", "full", "fullstack"],
-  last: ["card", "strip", "badge", "stack", "full", "fullstack"],
+  progress: ["card", "strip", "badge", "stack", "full", "fullstack", "compact", "mini"],
+  last: ["card", "strip", "badge", "stack", "full", "fullstack", "compact"],
   net: ["card", "strip", "stack"],
   gl: ["card", "stack"],
-  // In Full (and Full stack) these are the Act's record and win rate; in the others, this session's.
-  rec: ["card", "strip", "stack", "full", "fullstack"],
-  wr: ["card", "strip", "stack", "full", "fullstack"],
-  kd: ["full", "fullstack"],
-  streak: ["full", "fullstack"],
+  // In Full, Full stack and Compact these are the Act's record and win rate; in the others, this session's.
+  rec: ["card", "strip", "stack", "full", "fullstack", "compact"],
+  wr: ["card", "strip", "stack", "full", "fullstack", "compact"],
+  kd: ["full", "fullstack", "compact"],
+  // Mini has room for nothing but the rank, a thin bar and the streak.
+  streak: ["full", "fullstack", "compact", "mini"],
 };
 
 const appliesTo = (flag: string) => (config: Config) => FLAG_LAYOUTS[flag].includes(config.layout as Layout);
@@ -162,16 +185,9 @@ export const sections: Section[] = [
         key: "layout",
         param: "l",
         label: "Layout",
-        help: "Card shows your session. Strip is one line. Badge is rank and RR only. Stack is tall and narrow, for vertical streams. Full is the big one: rank, rating bar, K/D, this Act's record and win rate, and your win streak. Full stack is the same card, tall and narrow, for vertical streams.",
-        keywords: ["card", "strip", "badge", "stack", "full", "fullstack", "big", "tall", "vertical", "tiktok", "portrait", "compact", "shape", "arrangement", "kd", "streak", "act", "episode"],
-        options: [
-          { value: "card", label: "Card" },
-          { value: "strip", label: "Strip" },
-          { value: "badge", label: "Badge" },
-          { value: "stack", label: "Stack" },
-          { value: "full", label: "Full" },
-          { value: "fullstack", label: "Full stack" },
-        ],
+        help: "Card shows your session. Strip is one line. Badge is rank and RR only. Stack is tall and narrow, for vertical streams. Full is the big one: rank, rating bar, K/D, this Act's record and win rate, and your win streak. Full stack is the same card, tall and narrow, for vertical streams. Compact is Full's small version (about 280 px wide): rank, rating bar, and K/D, record and win rate in one row. Mini is the smallest (about 220 px wide): rank, a thin rating bar and your win streak, for a facecam corner.",
+        keywords: ["card", "strip", "badge", "stack", "full", "fullstack", "big", "tall", "vertical", "tiktok", "portrait", "compact", "mini", "small", "tiny", "facecam", "corner", "shape", "arrangement", "kd", "streak", "act", "episode"],
+        options: LAYOUT_IDS.map((value) => ({ value, label: LAYOUT_TRAITS[value].label })),
         default: "card",
       },
       {

@@ -1249,3 +1249,236 @@ body {
 .w[data-layout="fullstack"] .w__sub {
   margin: 0.3em 0 0;
 }
+
+/* ── Compact: Full's small card ──────────────────────────────────────────────
+   The card is about 280 px wide at 100% (the box is 320 px: the padding is room for the glow). The badge and the rank with a thin rating bar, then K/D, W/L and win rate in one row. The same grid, tier
+   colour and glow as Full (the glow is a drop-shadow on .w, as there; the padding is its room). No Act line, no foot, no
+   captions under the numbers: a small flame chip (and the last game's RR) sit on the label row instead. */
+
+.w[data-layout="compact"] {
+  width: 20em;
+  padding: 1.25em;
+  filter: drop-shadow(0 0 0.8em var(--w-tier-glow));
+}
+
+.w[data-layout="compact"] .w__panel {
+  padding: 0;
+  background:
+    linear-gradient(var(--w-grid) 1px, transparent 1px) 0 0 / 1.6em 1.6em,
+    linear-gradient(90deg, var(--w-grid) 1px, transparent 1px) 0 0 / 1.6em 1.6em,
+    var(--w-surface);
+}
+
+.w[data-layout="compact"] .w__head {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.85em;
+  padding: 0.65em 0.9em 0.6em;
+  background: radial-gradient(ellipse 60% 90% at 14% 45%, var(--w-tier-soft), transparent 70%);
+}
+
+.w[data-layout="compact"] .w__badge--lg {
+  width: 3.3em;
+  height: 3.3em;
+}
+
+.w[data-layout="compact"] .w__badge img,
+.w[data-layout="compact"] .w__glyph {
+  filter: drop-shadow(0 0 0.6em var(--w-tier-glow));
+}
+
+.w__kicker--row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+}
+
+.w[data-layout="compact"] .w__kicker {
+  margin: 0 0 0.3em;
+  font-size: 0.6em;
+  letter-spacing: 0.14em;
+}
+
+.w[data-layout="compact"] .w__live {
+  gap: 0.7em;
+}
+
+.w[data-layout="compact"] .w__tier {
+  font-size: calc(var(--w-tier-size) * 0.85);
+  color: var(--w-tier);
+}
+
+.w[data-layout="compact"] .w__rr {
+  display: none;
+}
+
+.w[data-layout="compact"] .w__progress {
+  margin-top: 0.45em;
+}
+
+.w[data-layout="compact"] .w__pmeta--top {
+  align-items: baseline;
+  margin: 0 0 0.3em;
+  font-size: 0.6em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.w[data-layout="compact"] .w__track {
+  height: 0.4em;
+}
+
+.w[data-layout="compact"] .w__stats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  border-top: var(--w-line) solid var(--w-border);
+}
+
+.w[data-layout="compact"] .w__stat,
+.w[data-layout="compact"] .w__stat:first-child,
+.w[data-layout="compact"] .w__stat:last-child {
+  padding: 0.4em 0.3em 0.45em;
+  text-align: center;
+}
+
+.w[data-layout="compact"] .w__stat dt {
+  font-size: 0.6em;
+  letter-spacing: 0.14em;
+}
+
+.w[data-layout="compact"] .w__stat dd {
+  margin-top: 0.3em;
+  font-size: calc(var(--w-num-size) * 0.85);
+}
+
+/* The chips: a flame with the streak, and the last game's RR beside it. */
+.w__chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-width: 0;
+}
+
+.w__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.2em 0.55em 0.2em 0.45em;
+  border-radius: var(--w-tag-radius);
+  background: var(--w-tier-soft);
+  color: var(--w-tier);
+  font-size: 1.15em;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.w__chip .w__icon {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.w[data-layout="compact"] .w__chips .w__delta {
+  font-size: 1.15em;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── Mini: the smallest ──────────────────────────────────────────────────────
+   The card is about 220 px wide at 100% (the box is 250 px, the padding is room for the glow), for a facecam corner or a tight layout. The badge, the rank, the streak as a chip, and a thin rating bar with
+   the RR beside it. Same tier colour and glow. */
+
+.w[data-layout="mini"] {
+  width: 15.8em;
+  padding: 1em;
+  filter: drop-shadow(0 0 0.7em var(--w-tier-glow));
+}
+
+.w[data-layout="mini"] .w__panel {
+  padding: 0.55em 0.65em 0.6em 0.55em;
+}
+
+.w[data-layout="mini"] .w__head {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.6em;
+}
+
+.w[data-layout="mini"] .w__badge--md {
+  width: 2.3em;
+  height: 2.3em;
+}
+
+.w[data-layout="mini"] .w__badge img,
+.w[data-layout="mini"] .w__glyph {
+  filter: drop-shadow(0 0 0.45em var(--w-tier-glow));
+}
+
+.w__namerow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  min-width: 0;
+}
+
+.w[data-layout="mini"] .w__tier {
+  min-width: 0;
+  font-size: calc(var(--w-tier-size) * 0.66);
+  color: var(--w-tier);
+}
+
+.w[data-layout="mini"] .w__chip {
+  flex: none;
+  font-size: 0.8em;
+}
+
+.w[data-layout="mini"] .w__rr {
+  display: none;
+}
+
+.w[data-layout="mini"] .w__progress {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-top: 0.45em;
+}
+
+.w[data-layout="mini"] .w__track {
+  flex: 1 1 auto;
+  height: 0.3em;
+}
+
+.w__minirr,
+.w[data-layout="mini"] .w__pmeta--mini {
+  margin: 0.45em 0 0;
+  font-size: 0.65em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--w-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.w__minirr {
+  margin: 0;
+}
+
+.w__minirr b,
+.w[data-layout="mini"] .w__pmeta--mini b {
+  color: var(--w-ink);
+}
+
+.w[data-layout="mini"] .w__pmeta--solo {
+  margin-top: 0.45em;
+}
+
+/* An open-ended rank (Immortal and up) shows just its RR here; the leaderboard place is in the bigger layouts. */
+.w[data-layout="mini"] .w__pmeta--mini span + span {
+  display: none;
+}

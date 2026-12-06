@@ -188,8 +188,23 @@ describe("module flags", () => {
       for (const flag of ["peak", "net", "gl"]) expect(flagVisible(config, flag)).toBe(false);
     }
     expect(sanitizeValue(control("layout"), "fullstack")).toBe("fullstack");
-    // K/D and the streak are drawn by the Full layouts only.
+    // K/D and the streak are drawn by the Full layouts (and Compact, and for the streak Mini) only.
     expect(flagVisible(readConfig({ ...defaults, layout: "stack" }), "kd")).toBe(false);
+  });
+
+  it("gives Compact Full's modules in one small row, and Mini only the rank, the bar and the streak", () => {
+    const compact = readConfig({ ...defaults, layout: "compact" });
+    expect(compact.layout).toBe("compact");
+    for (const flag of ["progress", "last", "rec", "wr", "kd", "streak"]) expect(flagVisible(compact, flag)).toBe(true);
+    for (const flag of ["peak", "net", "gl"]) expect(flagVisible(compact, flag)).toBe(false);
+
+    const mini = readConfig({ ...defaults, layout: "mini" });
+    expect(mini.layout).toBe("mini");
+    for (const flag of ["progress", "streak"]) expect(flagVisible(mini, flag)).toBe(true);
+    for (const flag of ["peak", "last", "net", "gl", "rec", "wr", "kd"]) expect(flagVisible(mini, flag)).toBe(false);
+
+    expect(sanitizeValue(control("layout"), "compact")).toBe("compact");
+    expect(sanitizeValue(control("layout"), "mini")).toBe("mini");
   });
 });
 

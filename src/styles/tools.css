@@ -42,6 +42,9 @@
 }
 
 .crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h);
   color: var(--color-ink-2);
   text-decoration: underline;
   text-decoration-color: var(--color-neutral);

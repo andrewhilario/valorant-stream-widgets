@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { RankData } from "@/lib/rank-types";
 import { fromLocation, sanitize, type Config } from "@/lib/schema";
-import { defaults, flagVisible, readConfig, schema } from "./definition";
+import { defaults, flagVisible, isRichLayout, readConfig, schema } from "./definition";
 import { REACTION_KINDS, detectReaction, simulateGame, type Reaction, type ReactionKind } from "./reactions";
 import type { SampleVariant } from "./sample";
 import { useRankData, useTierIcons } from "./useRankData";
@@ -49,7 +49,8 @@ export function RankRuntime() {
 
   const cfg = useMemo(() => readConfig(config ?? defaults), [config]);
 
-  const full = cfg.layout === "full" || cfg.layout === "fullstack";
+  // The layouts that show the Act's record and K/D (Full, Full stack and Compact) are the ones that ask for them.
+  const rich = isRichLayout(cfg.layout);
   const { data, status, now, kd, act } = useRankData({
     riotId: cfg.riotId,
     region: cfg.region,
@@ -58,8 +59,8 @@ export function RankRuntime() {
     refresh: cfg.refresh,
     sample,
     debounceMs: preview ? 600 : 0,
-    kd: full && flagVisible(cfg, "kd"),
-    act: full,
+    kd: rich && flagVisible(cfg, "kd"),
+    act: rich,
   });
 
   // Preview only: take setting changes, and "try a game" requests, from the editor.
