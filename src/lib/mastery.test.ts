@@ -10,6 +10,8 @@ import {
   mpForLevel,
   mpPerMatch,
   normaliseMastery,
+  PERFORMANCE_BONUS_TEXT,
+  PERFORMANCE_BONUSES,
   REWARD_MILESTONES,
   type MasteryInput,
 } from "./mastery";
@@ -26,6 +28,8 @@ describe("the level table (Riot's Agent Mastery page, Patch 13.06)", () => {
     expect(cumulativeMp(0)).toBe(0);
     expect(cumulativeMp(1)).toBe(2_000);
     expect(cumulativeMp(2)).toBe(10_500);
+    // The wiki printed 109,000 here until about December 2026; its costs, and now its table, say 109,900.
+    expect(cumulativeMp(9)).toBe(109_900);
     expect(cumulativeMp(10)).toBe(132_400); // the main track, as the wiki totals it
     expect(cumulativeMp(11)).toBe(167_400);
     expect(cumulativeMp(14)).toBe(868_400);
@@ -42,6 +46,24 @@ describe("the level table (Riot's Agent Mastery page, Patch 13.06)", () => {
       expect(row.cumulative).toBe(running);
     }
     expect(rows[9]).toEqual({ level: 10, mp: 22_500, cumulative: 132_400 });
+  });
+});
+
+describe("Performance Score, as the wiki lists it", () => {
+  it("is ×1.1 at a score of 330 and ×1.2 at 420", () => {
+    expect(PERFORMANCE_BONUSES).toEqual([
+      { score: 330, pct: 10 },
+      { score: 420, pct: 20 },
+    ]);
+    expect(PERFORMANCE_BONUS_TEXT).toBe("×1.1 at a Performance Score of 330 or more and ×1.2 at 420 or more");
+  });
+
+  it("is never applied unless asked for, and then multiplies the win bonus", () => {
+    expect(mpPerMatch(35, 50).average).toBeCloseTo(mpPerMatch(35, 50, 0).average, 6);
+    const plain = mpPerMatch(35, 50);
+    const boosted = mpPerMatch(35, 50, PERFORMANCE_BONUSES[0].pct);
+    expect(boosted.loss).toBeCloseTo(plain.loss * 1.1, 6);
+    expect(boosted.win).toBeCloseTo(plain.win * 1.1, 6);
   });
 });
 

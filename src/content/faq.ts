@@ -3,7 +3,7 @@
 
 import { riotDisclaimer } from "@/config/site";
 import { hoursText, list } from "@/lib/format";
-import { cumulativeMp, matchesNeeded } from "@/lib/mastery";
+import { cumulativeMp, matchesNeeded, PERFORMANCE_BONUS_TEXT } from "@/lib/mastery";
 import { GAME_MODES, lengthLabel, modeById, typicalMinutes } from "@/lib/modes";
 
 export type FaqItem = {
@@ -62,6 +62,13 @@ export const overlayFaq: FaqItem[] = [
       "Full is the big card: your rank with its badge, the rank rating bar, then K/D, your win–loss record and win rate, and your win streak, under a “Live · Ranked” label and the name of the Act that is running. Full stack is the same card, tall and narrow, for vertical streams like TikTok LIVE.",
       "The record and the win rate are for the current Act, and the K/D is over your last ten ranked games. The win streak counts the wins in a row from your newest game, and it shows once there are two; until then the card shows your last game’s RR instead.",
       "It uses the same HenrikDev key as the rest. The K/D is one more lookup every few minutes, and only while Full is chosen with K/D switched on. You can switch K/D, the win streak, the rating bar and the other parts on or off under Show.",
+    ],
+  },
+  {
+    q: "What are the Compact and Mini layouts?",
+    paragraphs: [
+      "Compact is Full’s small card, about 280 px wide at 100%: your rank and badge with a thin rating bar, then K/D, your win–loss record and win rate in one row. Mini is the smallest, about 220 px wide: the badge, your rank, a thin rating bar with your RR, and a flame chip when you are on a win streak of two or more. Both keep the glow in your rank’s colour.",
+      "Use Compact in a corner of your gameplay and Mini beside your facecam or in a tight layout. The numbers are the same as in Full: the record and win rate are for the current Act, and the K/D is over your last ten ranked games. Mini only needs your rank and your recent games, so it makes no extra lookup. Under Show you can switch the K/D, the streak and the rating bar on or off, and the Size slider scales either one.",
     ],
   },
   {
@@ -164,29 +171,14 @@ export const masteryFaq: FaqItem[] = [
   {
     q: "How many Mastery Points do you earn per match?",
     paragraphs: [
-      "Riot’s published rule is 80 MP for every minute you play (seconds played × 4 ÷ 3), multiplied by 1.3 if you win, plus more for your Performance Score. A 35-minute match is worth 2,800 MP before Performance Score, or 3,640 MP if you win.",
-      "Riot hasn’t published how much Performance Score adds, so the calculator starts its bonus at 0% and lets you set your own. Until you do, real matches may earn a little more than it assumes.",
+      "Riot’s published rule is 80 MP for every minute you play (seconds played × 4 ÷ 3), multiplied by 1.3 if you win, plus more for a high Performance Score. A 35-minute match is worth 2,800 MP before Performance Score, or 3,640 MP if you win.",
+      `The wiki lists ${PERFORMANCE_BONUS_TEXT}. It doesn’t say how that combines with the win bonus, and your score changes every match, so the calculator starts its bonus at 0% and lets you set your own: 10 for ×1.1, 20 for ×1.2. Until you do, real matches may earn more than it assumes.`,
     ],
   },
   {
     q: "How many Mastery Points do you need to reach Act Level 10?",
     paragraphs: [
       "132,400 MP in all, from 2,000 MP for Act Level 1 up to 22,500 MP for Act Level 10. At 35 minutes a match and a 50% win rate, which averages 3,220 MP a match, that is 42 matches and about 24.5 hours of play.",
-    ],
-  },
-  {
-    q: "When does the Mastery overlay add points?",
-    paragraphs: [
-      "Once a match has finished and HenrikDev lists it, which is usually a minute or two later. Nothing changes during a match. The overlay then adds that match’s estimated MP to your Act Level and the MP you typed in, and plays its animation.",
-      "Only matches that finish after you open the overlay count, and only on the agent you picked, so type your MP in right before you play. It remembers what it has counted in the browser that runs it, so a reload keeps your total. It can’t tell which game mode a match was, so it also counts modes that don’t earn Mastery Points if you play them on that agent.",
-    ],
-  },
-  {
-    q: "Does the Mastery overlay read my level from my account?",
-    paragraphs: [
-      "Your Act Level, yes; your Mastery Points, no. With “Read my Act Level from my account” on (it is on by default) and your Riot ID and HenrikDev key set, the overlay asks HenrikDev for your Act Level on the agent you picked when it opens, so you only type the MP into that level. If it can’t read your account, it uses the level you typed.",
-      "While the overlay is open it looks again every few minutes. If your account’s level still differs from the overlay’s estimate five minutes after the last match it counted, it takes your account’s level and starts that level at 0 MP, because HenrikDev doesn’t say how far through a level you are. To get an exact bar back, type your level and MP again: that starts a new count.",
-      "HenrikDev’s level lookup is still a beta on their side, so it can fail or change. When it does, the overlay carries on with its estimate.",
     ],
   },
   {
@@ -209,7 +201,7 @@ export const masteryFaq: FaqItem[] = [
     paragraphs: [
       "By Riot’s published rule, none. Mastery Points come from minutes played, 80 a minute and 1.3 times that for a win, so the hours are the same in any mode. A shorter mode just takes more matches.",
       `For example, from the start to Act Level 10 at a 50% win rate is ${fromTheStart("competitive").matches} Competitive matches (${hoursText(fromTheStart("competitive").hours)}) or ${fromTheStart("swiftplay").matches} Swiftplay matches (${hoursText(fromTheStart("swiftplay").hours)}), using the middle of Riot’s estimated game times.`,
-      "Performance Score, which Riot hasn’t published, may differ from mode to mode, so real results can differ from this.",
+      "Performance Score can also add to Mastery Points, and it may differ from mode to mode, so real results can differ from this.",
     ],
   },
   {

@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import type { AgentMastery } from "@/lib/agent-mastery";
 import { daysText, dec, hoursText, int, list } from "@/lib/format";
 import { fetchAgentMastery, type Lookup } from "@/lib/henrik-client";
-import { creditRange, mpForLevel } from "@/lib/mastery";
+import { creditRange, mpForLevel, PERFORMANCE_BONUS_TEXT, PERFORMANCE_BONUSES } from "@/lib/mastery";
 import {
   evaluateMastery,
   MASTERY_EXAMPLE,
@@ -280,7 +280,7 @@ export function MasteryCalculator() {
             <NumberField label="Win rate (%)" help="Matches you win" value={form.winRate} error={errors.winRate} onChange={edited("winRate")} ctl="winRate" />
             <NumberField
               label="Performance bonus (%)"
-              help="Riot hasn’t published it"
+              help={`${PERFORMANCE_BONUSES[0].pct} = ×1.1 (score ${PERFORMANCE_BONUSES[0].score}+), ${PERFORMANCE_BONUSES[1].pct} = ×1.2 (${PERFORMANCE_BONUSES[1].score}+)`}
               value={form.bonus}
               error={errors.bonus}
               onChange={edited("bonus")}
@@ -347,15 +347,15 @@ export function MasteryCalculator() {
                 current: row.picked,
                 cells: [
                   `${row.mode.name}${row.picked ? " · your pick" : ""}`,
-                  <span className="nowrap">{row.picked ? `${dec(row.minutes)} min` : lengthLabel(row.mode)}</span>,
-                  <>
+                  <span key="length" className="nowrap">{row.picked ? `${dec(row.minutes)} min` : lengthLabel(row.mode)}</span>,
+                  <Fragment key="matches">
                     <strong>{int(row.matches)}</strong>
                     {row.fewest !== row.most && (
                       <span className="mini__range">
                         {int(row.fewest)}–{int(row.most)}
                       </span>
                     )}
-                  </>,
+                  </Fragment>,
                 ],
               }))}
             />
@@ -375,8 +375,8 @@ export function MasteryCalculator() {
             />
             {view.input.bonusPct === 0 && (
               <p className="result__fine">
-                Performance Score isn’t included. Riot hasn’t said how much it adds, so real matches may earn a little more and get you there
-                sooner. Put your own figure in the bonus box if you know it.
+                Performance Score isn’t included. The wiki lists {PERFORMANCE_BONUS_TEXT}, so real matches may earn more and get you there sooner.
+                Put {PERFORMANCE_BONUSES[0].pct} or {PERFORMANCE_BONUSES[1].pct} in the bonus box to see what that does.
               </p>
             )}
             {view.input.targetLevel > 10 && (

@@ -4,7 +4,16 @@ import { ToolPage } from "@/components/site/ToolPage";
 import { pages } from "@/config/pages";
 import { faqForLd, masteryFaq } from "@/content/faq";
 import { int } from "@/lib/format";
-import { creditRange, cumulativeMp, levelRows, MASTERY_SOURCE, matchesNeeded, milestoneCost, REWARD_MILESTONES } from "@/lib/mastery";
+import {
+  creditRange,
+  cumulativeMp,
+  levelRows,
+  MASTERY_SOURCE,
+  matchesNeeded,
+  milestoneCost,
+  PERFORMANCE_BONUS_TEXT,
+  REWARD_MILESTONES,
+} from "@/lib/mastery";
 import { GAME_MODES, lengthLabel, MODE_SOURCE, typicalMinutes } from "@/lib/modes";
 import { faqLd, pageMetadata, webApplicationLd } from "@/lib/seo";
 
@@ -44,7 +53,10 @@ export default function MasteryCalculatorPage() {
               Play a match with an agent in Unrated, Competitive, Swiftplay, Spike Rush, Team Deathmatch or Premier to earn Mastery Points (MP) for
               that agent. <a href="#modes">See how many matches each mode takes.</a>
             </li>
-            <li>Every minute played is worth 80 MP, and a win multiplies the match by 1.3. Performance Score adds more, but Riot hasn’t published how much.</li>
+            <li>
+              Every minute played is worth 80 MP, and a win multiplies the match by 1.3. The wiki also lists {PERFORMANCE_BONUS_TEXT}, but not how that
+              combines with the win bonus.
+            </li>
             <li>Each agent has 10 main Act Levels per Act. Reaching Levels 4, 7 and 10 unlocks Portrait Accents.</li>
             <li>After Act Level 10 you can keep going through Overleveling for the rest of the Act.</li>
             <li>Act Levels reset every Act. Each Act Level you earn also adds one Lifetime Level, which is permanent and unlocks the rewards below.</li>
@@ -121,8 +133,7 @@ export default function MasteryCalculatorPage() {
           </tbody>
         </table>
         <p className="source">
-          The totals are added up from the per-level costs. The wiki’s table prints 109,000 for Level 9; its own costs add up to 109,900, and
-          its totals from Level 10 on agree with that.
+          The totals are added up from the per-level costs, and they agree with the running totals the wiki prints.
         </p>
       </section>
 

@@ -1,13 +1,13 @@
 // Valorant Agent Mastery (Patch 13.06, 22 September 2026). The Mastery Point rule, the level costs, the
 // modes and the reward costs come from Riot's VALORANT Wiki page for Agent Mastery; the Portrait Accent
-// levels and Overleveling come from Riot's Patch 13.06 notes. Riot hasn't published how much
-// Performance Score adds, so that is an input, never a built-in.
+// levels and Overleveling come from Riot's Patch 13.06 notes. The wiki also lists a bonus for a high Performance Score
+// (PERFORMANCE_BONUSES) but not how it combines with the win bonus, so that is an input, never a built-in.
 
 export const MASTERY_SOURCE = {
   patch: "13.06",
   released: "22 September 2026",
-  /** When these numbers were last compared with the sources below. */
-  checked: "30 September 2026",
+  /** When these numbers were last compared with the sources below (the wiki; the patch notes were last read on 30 September 2026). */
+  checked: "6 December 2026",
   wiki: { name: "VALORANT Wiki: Agent Mastery", url: "https://wiki.playvalorant.com/en-us/Agent_Mastery" },
   notes: { name: "VALORANT Patch Notes 13.06", url: "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-06/" },
 } as const;
@@ -27,6 +27,22 @@ export const PORTRAIT_ACCENT_LEVELS = [4, 7, 10] as const;
 export const MP_PER_SECOND = 4 / 3;
 /** Winning the match multiplies it by this. */
 export const WIN_MULTIPLIER = 1.3;
+
+/**
+ * The wiki lists an extra multiplier for a high Performance Score: ×1.1 at 330 or more, ×1.2 at 420 or more (`pct` is the same
+ * thing as the calculator's "Performance bonus (%)" box). It doesn't say how this combines with the win bonus, and a Performance
+ * Score changes every match, so it is never applied for you: the box starts at 0, and `mpPerMatch` multiplies whatever is put in
+ * on top of the win bonus.
+ */
+export const PERFORMANCE_BONUSES = [
+  { score: 330, pct: 10 },
+  { score: 420, pct: 20 },
+] as const;
+
+const times = (pct: number) => `×${1 + pct / 100}`;
+
+/** "×1.1 at a Performance Score of 330 or more and ×1.2 at 420 or more", for copy that quotes the wiki's figures. */
+export const PERFORMANCE_BONUS_TEXT = `${times(PERFORMANCE_BONUSES[0].pct)} at a Performance Score of ${PERFORMANCE_BONUSES[0].score} or more and ${times(PERFORMANCE_BONUSES[1].pct)} at ${PERFORMANCE_BONUSES[1].score} or more`;
 
 /** MP to go from level n-1 to level n (n ≥ 1). */
 export function mpForLevel(level: number): number {

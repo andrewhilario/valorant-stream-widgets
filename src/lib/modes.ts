@@ -22,7 +22,7 @@ export const MODE_SOURCE = {
   name: "VALORANT Wiki: Game Modes",
   url: "https://wiki.playvalorant.com/en-us/Game_Modes",
   column: "Estimated Game Time",
-  checked: "30 September 2026",
+  checked: "6 December 2026",
 } as const;
 
 export const GAME_MODES: readonly GameMode[] = [

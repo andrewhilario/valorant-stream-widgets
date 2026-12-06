@@ -4,7 +4,7 @@ Free tools for Valorant streamers, on one mostly static Next.js site. No account
 
 | Page | What it is |
 | --- | --- |
-| `/` | **Rank overlay** for OBS and TikTok LIVE: rank, RR, peak, session stats, four layouts (one tall and narrow for vertical streams). Pick a theme from a gallery (point at one to try it on the live preview), watch it react to a win, a loss or a rank change, copy one link, paste it into OBS as a Browser Source. |
+| `/` | **Rank overlay** for OBS and TikTok LIVE: rank, RR, peak, session stats, eight layouts (Card, Strip, Badge, Stack, Full, Full stack, Compact and Mini; two of them tall and narrow for vertical streams). Pick a theme from a gallery (point at one to try it on the live preview), watch it react to a win, a loss or a rank change, copy one link, paste it into OBS as a Browser Source. |
 | `/valorant-rank-calculator` | **Rank calculator**: games to a target rank from your win rate and RR per game, with a likely range. Optionally fills itself in from your recent ranked games, including a per-agent breakdown. |
 | `/valorant-agent-mastery-calculator` | **Agent Mastery calculator**: matches, hours and days to a target Act Level, from Riot's published Mastery Point rules. Pick a game mode (Competitive, Unrated, Premier, Swiftplay, Spike Rush, Team Deathmatch) and it shows how many matches of each the climb takes. |
 
@@ -15,14 +15,18 @@ Free tools for Valorant streamers, on one mostly static Next.js site. No account
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-npm test             # unit tests
+npm test             # unit tests (pure maths, and every overlay layout drawn to a string)
 npm run typecheck
+npm run lint         # ESLint with Next's rules
+npm run verify       # lint + typecheck + tests, what CI runs first
 npm run build        # needs internet: next/font downloads the Google Fonts at build time
 npm run check:seo    # audits the built pages the way a crawler sees them (run after build)
 npm run check:api    # checks a real HenrikDev key and the shapes this app reads (see below)
 ```
 
 Settings go in `.env.local` (copy `.env.example`). Nothing is needed to run locally.
+
+**What a build checks.** `npm run build` runs the unit tests before it builds. On a build server (Cloudflare, GitHub Actions: anything that sets `CI` or `WORKERS_CI`) it also runs the linter first and the SEO audit after, and any failure stops the deploy, so the previous version stays live. [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the same checks on every push and pull request. `SKIP_CHECKS=1 npm run build` skips them for a build from a tree that is known to be mid-change.
 
 | Variable | What it does |
 | --- | --- |
@@ -73,6 +77,21 @@ It stays quiet when it shouldn't speak: the first lookup, a repeat of the same g
 - The editor can't wait for a game to end, so under the preview **Try a game** (Win, Loss, Rank up, Rank down; also in the ⌘K palette, and by clicking the widget in the preview) plays one made up by `simulateGame`. It runs on sample data and keeps going from there (win enough and it promotes), and switching back to "Show my rank" starts over. It isn't a model of Valorant's matchmaking: RR stays continuous across a rank boundary, where real demotions land lower.
 - The live path was exercised with stubbed HenrikDev responses (first load, nothing new, a win, a repeat, a promotion), like everything else here; it hasn't seen a real key.
 
+### Layouts
+
+| Layout | What it is |
+| --- | --- |
+| Card | The default, and the session's: rank, peak, rating bar, net RR, gained and lost, record and win rate. |
+| Strip | One line. |
+| Badge | The rank and RR only. |
+| Stack | Tall and narrow, for vertical streams. |
+| Full | The big one: rank, rating bar, K/D over your last ten ranked games, this Act's record and win rate, and your win streak. |
+| Full stack | Full, tall and narrow. |
+| Compact | Full's small card, about 280 px wide: rank with a thin rating bar, then K/D, record and win rate in one row. |
+| Mini | The smallest, about 220 px wide: the badge, the rank, a thin bar with the RR, and a flame chip on a streak of two or more. |
+
+Everything that varies by layout is derived from one table, `LAYOUT_TRAITS` in [`definition.ts`](src/widgets/valorant-rank/definition.ts): the picker's options and labels, which layouts are "rich" (they draw the Act's record and K/D, so the runtime looks those up), which carry the rank-coloured glow, and which are tall. **To add a layout**, add a row there and to `FLAG_LAYOUTS` (which modules it draws), draw it in `Widget.tsx` and `widget.css`, add its id to `LAYOUTS` in [`events.ts`](src/lib/events.ts) (a test fails until you do), and mention it in the FAQ. [`Widget.test.tsx`](src/widgets/valorant-rank/Widget.test.tsx) draws every layout on every sample rank, so one that throws or shows the wrong tiles fails there.
+
 ### Themes
 
 The Theme control is drawn as cards (`display: "gallery"` on a choice in the schema, with a `swatch` and a `note` per option), each a miniature of the widget in that theme's own colours, corners, marks and bar. Pointing at a card tries it on the preview without picking it: the editor posts the settings *as if it were picked* (`withChoice`, the same code a real pick uses, bundle included) and puts the real ones back when the pointer leaves. Nothing is saved or put in the link until it is picked. Touch just taps to pick. In the preview, a theme change cross-fades because the widget's colour variables are registered with `@property`; a browser that doesn't know it simply changes at once, and in OBS the settings never change after load.
@@ -92,16 +111,16 @@ OBS Browser Sources can run an old Chromium, so the widget's stylesheet avoids `
 | Your rank, RR, win rate, RR per win and loss | HenrikDev `v3/mmr` + `v2/mmr-history`, with your own key | Same two requests the overlay uses. |
 | Which agent you played, match length, who won | HenrikDev `v4/matches` (`mode=competitive&size=10`) | Your last ten ranked games, joined to the RR history on `match_id`. **Only tested against fixtures and a fake key, never a real one. Run `npm run check:api` once.** |
 | The agent list, and each agent's portrait | valorant-api.com (no key) | The list (about 20 KiB) is fetched once, and only when needed. Portraits appear in the Mastery page's agent picker, beside your pick in the result, and in the rank page's "Your recent agents". They are the API's 64 px round `minimapPortrait`, about 6 KiB each, and the picker only loads them once it is opened. **Not `displayIcon`:** that, and `displayIconSmall`, which is the very same file, is a 1024 px image of 400 to 570 KiB, so a picker of 29 agents would be about 15 MB. See [`src/lib/agents.ts`](src/lib/agents.ts). |
-| **Your Agent Mastery progress** | **Not available** | Neither HenrikDev nor valorant-api.com had a Mastery endpoint when this was written (30 September 2026), so the Mastery page asks you to type your level and progress from the in-game screen. If one appears, it would replace the manual fields. |
+| Your Agent Mastery levels | HenrikDev `v1/agent-mastery`, with your own key | Added in HenrikDev's v4.10.0 and still marked beta, so it can change or fail with a 500. It gives each agent's Act Level and Lifetime Level, **not Mastery Points or how far through a level you are**, so the calculator fills the two levels from your account and you still type the MP. Checked against a real account on 22 October 2026; see [`agent-mastery.ts`](src/lib/agent-mastery.ts). |
 | The Mastery rules and level costs | Typed in from Riot's pages | See below. |
 
 ### Where the Mastery numbers come from
 
-The Mastery Point rule, the cost of each Act Level, the list of modes and the reward costs are from Riot's [VALORANT Wiki](https://wiki.playvalorant.com/en-us/Agent_Mastery). Each mode's match length is the "Estimated Game Time" column on the wiki's [Game Modes](https://wiki.playvalorant.com/en-us/Game_Modes) page. Portrait Accent levels, Overleveling and the release are from [Riot's Patch 13.06 notes](https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-06/). They were compared on 30 September 2026. Things worth knowing:
+The Mastery Point rule, the cost of each Act Level, the list of modes and the reward costs are from Riot's [VALORANT Wiki](https://wiki.playvalorant.com/en-us/Agent_Mastery). Each mode's match length is the "Estimated Game Time" column on the wiki's [Game Modes](https://wiki.playvalorant.com/en-us/Game_Modes) page. Portrait Accent levels, Overleveling and the release are from [Riot's Patch 13.06 notes](https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-06/). The wiki's figures were compared again on 6 December 2026 (the patch notes were last read on 30 September). Things worth knowing:
 
-- Riot hasn't published how much **Performance Score** adds, so it is an input on the page (default 0%), never a built-in.
+- **Performance Score.** The wiki lists an extra ×1.1 at a score of 330 or more and ×1.2 at 420 or more (`PERFORMANCE_BONUSES` in [`mastery.ts`](src/lib/mastery.ts)). It doesn't say how that combines with the win bonus, and a score changes every match, so it stays an input on the page (default 0%), never a built-in; the box's hint and the copy quote the wiki's figures. `mpPerMatch` multiplies the box's value on top of the win bonus, which is an assumption.
 - **Game modes.** Mastery Points come from minutes played (80 a minute, times 1.3 for a win), so the *hours* are the same in any mode and the shorter modes just need more *matches*. Riot gives each mode a range, never one figure (Competitive and Unrated 30–40 min, Premier 30–40+, Swiftplay 10–15, Spike Rush 8–12, Team Deathmatch 8–10), so the calculator uses the middle of the range, shows the spread between the two ends under each count, and lets you type your own length. If you load your ranked games, your own average length is used for the first-to-13 modes (Competitive, Unrated, Premier) and never for the short ones. The figures live in [`src/lib/modes.ts`](src/lib/modes.ts), which has a test that holds them to what the wiki prints; the FAQ answers that quote numbers work them out with the same functions.
-- The wiki's table prints 109,000 as the running total at Level 9; its own per-level costs add up to 109,900, and its later totals agree with that. The code adds up the costs instead of copying the total, and the page says so.
+- The wiki's running totals now agree with its per-level costs. Until about December 2026 its table printed 109,000 at Level 9, where the costs add up to 109,900. The code still adds up the costs instead of copying the totals, and a test holds the sums to what the wiki prints.
 
 When Riot changes the rules, edit [`src/lib/mastery.ts`](src/lib/mastery.ts) (its tests assert the published totals, so a wrong edit fails loudly), then update `MASTERY_SOURCE.checked` there and `lastModified` for that page in [`src/config/pages.ts`](src/config/pages.ts).
 
@@ -186,13 +205,13 @@ Controls marked `secret: true` travel in the `#fragment`, never the query string
 
 ## Checking a real key
 
-Everything here was tested against fixtures shaped from the HenrikDev docs and against the live API with a deliberately wrong key (to check the error path, CORS and the request URLs). **It has not been run against a real key.** Do this once:
+Rank, history and match lookups were tested against fixtures shaped from the HenrikDev docs and against the live API with a deliberately wrong key (to check the error path, CORS and the request URLs). The Agent Mastery lookups were checked against a real account on 22 October 2026. If you haven't run the rest against a real key, do this once (it covers all of them):
 
 ```powershell
 $env:HENRIK_API_KEY = "HDEV-…"; npm run check:api -- <name> <tag> <region>
 ```
 
-It checks `v3/mmr`, `v2/mmr-history` and `v4/matches`: each request's status, your rate-limit headers, and whether the fields the app reads are present (including that you appear in the match's player list and that matches join to the RR history).
+It checks `v3/mmr`, `v2/mmr-history`, `v4/matches` and `v1/agent-mastery`: each request's status, your rate-limit headers, and whether the fields the app reads are present (including that you appear in the match's player list and that matches join to the RR history).
 
 ## Layout of the code
 
@@ -207,9 +226,13 @@ src/components/calc/        the calculators: fields, result pieces, account pane
 src/components/site/        header, footer, breadcrumbs, palette, the Buy Me a Coffee button
 src/components/controls/    schema-driven form controls (the calculators reuse them)
 src/content/faq.ts          FAQ copy as data: the visible answers and the FAQPage data are the same words
-src/lib/                    schema codec, session maths, rank and mastery maths, tilt maths, HenrikDev client + normalisers
+src/lib/                    schema codec, session maths, rank and mastery maths, tilt maths, HenrikDev client + normalisers,
+                            polling.ts (back-off, retry-after and error codes both overlays share)
 src/widgets/valorant-rank/  definition, renderer, runtime, themes, reactions, styles
-scripts/                    check-api.mjs (a real key), check-seo.mjs (the built pages), stats.mjs (the counts)
+scripts/                    build.mjs (tests, lint and SEO audit around the build), check-api.mjs (a real key), check-seo.mjs (the built pages),
+                            stats.mjs (the counts)
+.github/workflows/ci.yml   lint, typecheck, tests, build and the SEO audit on every push
+promo/                      the ad videos' scripts, copy and config (what they render is not committed; see promo/README.md)
 ```
 
 The design system is documented in the stamp at the top of [`globals.css`](src/app/(site)/globals.css) and recorded in `.hallmark/log.json`.
@@ -218,4 +241,4 @@ The design system is documented in the stamp at the top of [`globals.css`](src/a
 
 Tally isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games. That is Riot's required wording; it lives in `riotDisclaimer` in [`src/config/site.ts`](src/config/site.ts) and shows in the footer and the FAQ. Valorant and Riot Games are trademarks of Riot Games, Inc. Rank data comes from the unofficial HenrikDev API; badge art and agent data from valorant-api.com; Mastery rules from Riot's own pages.
 
-**Before charging for anything,** read Riot's [developer policies](https://developer.riotgames.com/policies/general) and its [VALORANT API page](https://developer.riotgames.com/docs/valorant). As of 2026-10-04 they say a product that serves players must be registered on the Developer Portal even when it uses unofficial APIs, and that charging is allowed only for registered products that keep a free tier. HenrikDev's README asks projects with a paid tier to support its Patreon. Tally isn't registered yet (change this line when it is).
+**Before charging for anything,** read Riot's [developer policies](https://developer.riotgames.com/policies/general) and its [VALORANT API page](https://developer.riotgames.com/docs/valorant). As of 2026-10-04 they say a product that serves players must be registered on the Developer Portal even when it uses unofficial APIs, and that charging is allowed only for registered products that keep a free tier. HenrikDev's README asks projects with a paid tier to support its Patreon. Tally isn't registered yet (change this line when it is). Re-read on 6 December 2026: the general policy still says "LAST UPDATED: MAY 29, 2025", and the registration and free-tier rules above are unchanged. It also says products "cannot create alternatives for official skill ranking systems such as the ranked ladder" and names "MMR or ELO calculators" as prohibited alternatives. Whether the rank calculator counts as one is a judgement for Riot's audit, not something the code can settle, so ask on the Developer Portal when registering.

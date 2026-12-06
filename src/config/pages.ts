@@ -26,7 +26,7 @@ export const pages: Record<PageMeta["id"], PageMeta> = {
       "Free Valorant rank overlay for OBS and TikTok LIVE. Live rank, RR and session stats as a Browser Source, with a vertical layout. Copy one link, no account.",
     h1: "Valorant rank overlay for OBS",
     navLabel: "Rank overlay",
-    lastModified: "2026-09-30",
+    lastModified: "2026-11-26",
     card: { headline: "Valorant rank overlay for OBS and TikTok LIVE", sub: "Free. Copy one link. No account." },
   },
   rank: {
@@ -48,7 +48,7 @@ export const pages: Record<PageMeta["id"], PageMeta> = {
       "How many Competitive, Swiftplay or Spike Rush matches to your next Valorant Agent Mastery level? Uses Riot’s published Mastery Point rules. Free, no sign-up.",
     h1: "Valorant Agent Mastery calculator",
     navLabel: "Mastery calculator",
-    lastModified: "2026-09-30",
+    lastModified: "2026-12-06",
     card: { headline: "Valorant Agent Mastery calculator", sub: "Matches by mode, hours and days to your next level." },
   },
 };

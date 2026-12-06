@@ -85,7 +85,7 @@ describe("the Mastery FAQ and game modes", () => {
     expect(fastest).toContain(`${comp} Competitive matches`);
     expect(fastest).toContain(`${swift} Swiftplay matches`);
     // And says what it can't know.
-    expect(fastest).toMatch(/Performance Score, which Riot hasn’t published/);
+    expect(fastest).toMatch(/Performance Score can also add to Mastery Points/);
   });
 
   it("agrees with the other answer that quotes the same climb", () => {
