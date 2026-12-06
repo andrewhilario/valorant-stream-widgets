@@ -22,7 +22,7 @@ ORDER BY d`;
 const DAY = 86_400_000;
 const WEEKS = 13;
 
-/** The widgets' ids, as short names. */
+/** The widgets' ids, as short names. "valorant-mastery" is no longer offered, but counts recorded before it was removed still carry it. */
 const WIDGET_NAMES: Record<string, string> = { "valorant-rank": "rank overlay", "valorant-mastery": "mastery overlay" };
 
 const midnight = (when: Date) => Date.UTC(when.getUTCFullYear(), when.getUTCMonth(), when.getUTCDate());

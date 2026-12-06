@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { getWidget } from "@/widgets/registry";
 import { SiteHeader } from "../site/SiteHeader";
 import { StickyBar, UndoBar } from "./Bars";
@@ -18,17 +18,7 @@ function PaletteBridge({ state }: { state: PlaygroundState }) {
   return null;
 }
 
-function Editor({
-  widget,
-  below,
-  footer,
-  onSelectWidget,
-}: {
-  widget: WidgetMeta;
-  below: ReactNode;
-  footer: ReactNode;
-  onSelectWidget?: (id: string) => void;
-}) {
+function Editor({ widget, below, footer }: { widget: WidgetMeta; below: ReactNode; footer: ReactNode }) {
   const state = usePlaygroundState(widget);
 
   return (
@@ -38,7 +28,7 @@ function Editor({
       <main id="main">
         <div className="workbench" id="workbench">
           <section className="stagecol" aria-labelledby="page-title">
-            <Title onSelectWidget={onSelectWidget} />
+            <Title />
             <StageToolbar />
             <Stage />
             <OutputBar />
@@ -60,27 +50,7 @@ function Editor({
  * live settings (e.g. the OBS fields table) can read them.
  */
 export function Playground({ widgetId, below, footer }: { widgetId: string; below: ReactNode; footer: ReactNode }) {
-  const [currentId, setCurrentId] = useState(widgetId);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const w = params.get("widget") ?? params.get("w");
-    if (w && getWidget(w)) setCurrentId(w);
-  }, []);
-
-  const handleSelect = (id: string) => {
-    setCurrentId(id);
-    const url = new URL(window.location.href);
-    if (id === widgetId) {
-      url.searchParams.delete("widget");
-      url.searchParams.delete("w");
-    } else {
-      url.searchParams.set("widget", id);
-    }
-    window.history.replaceState(null, "", url.toString());
-  };
-
-  const widget = getWidget(currentId) ?? getWidget(widgetId);
+  const widget = getWidget(widgetId);
   if (!widget) throw new Error(`Unknown widget: ${widgetId}`);
-  return <Editor key={widget.id} widget={widget} below={below} footer={footer} onSelectWidget={handleSelect} />;
+  return <Editor key={widget.id} widget={widget} below={below} footer={footer} />;
 }

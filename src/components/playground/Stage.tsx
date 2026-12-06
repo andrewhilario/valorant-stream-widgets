@@ -3,6 +3,7 @@
 import { ArrowDownLeft, ArrowDownRight, ArrowUpLeft, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CANVAS, type Format } from "@/lib/canvas";
+import { isTallLayout } from "@/widgets/valorant-rank/definition";
 import { Status } from "./Status";
 import { usePlayground, type Anchor, type Backdrop } from "./usePlayground";
 import { useStageTilt } from "./useStageTilt";
@@ -28,55 +29,27 @@ const ANCHORS: Array<{ value: Anchor; label: string; Icon: typeof ArrowUpLeft }>
   { value: "br", label: "Bottom right", Icon: ArrowDownRight },
 ];
 
-export function Title({ onSelectWidget }: { onSelectWidget?: (id: string) => void }) {
+export function Title() {
   const { widget } = usePlayground();
   return (
     <div className="title">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem", flexWrap: "wrap" }}>
-        <div>
-          <h1 id="page-title">{widget.name} for OBS</h1>
-          <p className="lede">{widget.tagline} One link into OBS. Free, no account.</p>
-          {widget.notes && (
-            <div className="notice">
-              <p className="notice__summary">{widget.notes.summary}</p>
-              <details className="advanced advanced--inline">
-                <summary>{widget.notes.heading}</summary>
-                <div className="howto">
-                  <ul className="howto__steps notice__list">
-                    {widget.notes.points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
+      <h1 id="page-title">{widget.name} for OBS</h1>
+      <p className="lede">{widget.tagline} One link into OBS. Free, no account.</p>
+      {widget.notes && (
+        <div className="notice">
+          <p className="notice__summary">{widget.notes.summary}</p>
+          <details className="advanced advanced--inline">
+            <summary>{widget.notes.heading}</summary>
+            <div className="howto">
+              <ul className="howto__steps notice__list">
+                {widget.notes.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
             </div>
-          )}
+          </details>
         </div>
-        {onSelectWidget && (
-          <div className="seg seg--sm" role="radiogroup" aria-label="Select overlay type" style={{ margin: "0.25rem 0" }}>
-            <label className="seg__opt">
-              <input
-                type="radio"
-                name="widget-select"
-                value="valorant-rank"
-                checked={widget.id === "valorant-rank"}
-                onChange={() => onSelectWidget("valorant-rank")}
-              />
-              <span>Rank</span>
-            </label>
-            <label className="seg__opt">
-              <input
-                type="radio"
-                name="widget-select"
-                value="valorant-mastery"
-                checked={widget.id === "valorant-mastery"}
-                onChange={() => onSelectWidget("valorant-mastery")}
-              />
-              <span>Agent Mastery</span>
-            </label>
-          </div>
-        )}
-      </div>
+      )}
     </div>
   );
 }
@@ -324,7 +297,7 @@ export function Stage() {
         </div>
       </div>
 
-      {pg.format === "vertical" && pg.config.layout !== "stack" && pg.config.layout !== "fullstack" && (
+      {pg.format === "vertical" && !isTallLayout(String(pg.config.layout)) && (
         <p className="stage__hint">
           Vertical streams suit the {pg.config.layout === "full" ? "Full stack" : "Stack"} layout.{" "}
           <button type="button" className="linkbtn linkbtn--sm" onClick={() => pg.set("layout", pg.config.layout === "full" ? "fullstack" : "stack")}>

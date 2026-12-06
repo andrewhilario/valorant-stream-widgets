@@ -2,14 +2,13 @@
 
 import { useEffect, type ComponentType } from "react";
 import { trackOnce } from "@/lib/analytics";
-import { WIDGET_ID as MASTERY_WIDGET_ID } from "@/widgets/valorant-mastery/definition";
-import { MasteryRuntime } from "@/widgets/valorant-mastery/Runtime";
 import { WIDGET_ID } from "@/widgets/valorant-rank/definition";
 import { RankRuntime } from "@/widgets/valorant-rank/Runtime";
 
+// The runtime for each widget in widgets/registry.ts (registry.test.ts checks that every registered widget has one here). With a
+// second widget, load each one lazily (next/dynamic) so the page OBS loads doesn't carry the other's code.
 const runtimes: Record<string, ComponentType> = {
   [WIDGET_ID]: RankRuntime,
-  [MASTERY_WIDGET_ID]: MasteryRuntime,
 };
 
 /** The page OBS loads for /w/<widget>. */

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { pageList } from "@/config/pages";
 import { controlsOf } from "@/lib/schema";
 import { widgets } from "@/widgets/registry";
-import { MASTERY_REACTION_KINDS } from "@/widgets/valorant-mastery/reactions";
 import { REACTION_KINDS } from "@/widgets/valorant-rank/reactions";
 import { PRESETS } from "@/widgets/valorant-rank/themes";
 import {
@@ -75,7 +74,7 @@ describe("the lists match the real thing, so nothing can be added without being 
   });
 
   it("has every try-a-game button, and only those", () => {
-    expect([...TRYOUTS].sort()).toEqual([...REACTION_KINDS, ...MASTERY_REACTION_KINDS].sort());
+    expect([...TRYOUTS].sort()).toEqual([...REACTION_KINDS].sort());
     for (const widget of Object.values(widgets)) {
       for (const option of widget.tryouts?.options ?? []) expect(TRYOUTS).toContain(option.kind);
     }
@@ -126,8 +125,10 @@ describe("labelsValid", () => {
   it("accepts exactly what the event allows", () => {
     expect(labelsValid("visit", "rank", "tiktok")).toBe(true);
     expect(labelsValid("visit", "rank", "")).toBe(false);
-    expect(labelsValid("link_copied", "valorant-mastery", "")).toBe(true);
-    expect(labelsValid("link_copied", "valorant-mastery", "x")).toBe(false);
+    expect(labelsValid("link_copied", "valorant-rank", "")).toBe(true);
+    expect(labelsValid("link_copied", "valorant-rank", "x")).toBe(false);
+    // The Agent Mastery overlay was removed: an old page that still sends its name is refused.
+    expect(labelsValid("link_copied", "valorant-mastery", "")).toBe(false);
     expect(labelsValid("nope", "a", "")).toBe(false);
   });
 });

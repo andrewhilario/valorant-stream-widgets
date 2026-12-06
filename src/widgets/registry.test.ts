@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { defaults } from "./valorant-rank/definition";
-import { defaultWidgetId, getWidget } from "./registry";
+import { defaultWidgetId, getWidget, widgets } from "./registry";
 
 const widget = getWidget(defaultWidgetId)!;
 const KEY = "HDEV-00000000-1111-2222-3333-444444444444";
@@ -48,22 +49,11 @@ describe("try a game", () => {
   });
 });
 
-describe("mastery widget registry", () => {
-  const masteryWidget = getWidget("valorant-mastery")!;
-
-  it("is registered with schema, defaults, and tryouts", () => {
-    expect(masteryWidget).toBeDefined();
-    expect(masteryWidget.name).toBe("Valorant Agent Mastery overlay");
-    expect(masteryWidget.tryouts?.label).toBe("Try a match");
-    expect(masteryWidget.tryouts?.options.map((o) => o.kind)).toEqual(["mp_gain", "level_up", "target_reached"]);
-  });
-
-  it("needs an agent name or id to be complete", () => {
-    expect(masteryWidget.needs({ agentName: "", agentId: "" })).toEqual({
-      message: "Choose an agent",
-      focus: "agentName",
-    });
-    expect(masteryWidget.needs({ agentName: "Jett", agentId: "" })).toBeNull();
+describe("the page OBS loads", () => {
+  it("has a runtime for every registered widget (and none for a widget that isn't)", () => {
+    // WidgetRuntime.tsx is a client component, so read its source: the ids are the WIDGET_ID constants it maps to a runtime.
+    const source = readFileSync(new URL("../components/WidgetRuntime.tsx", import.meta.url), "utf8");
+    const mapped = [...source.matchAll(/^\s*\[([A-Z_]*WIDGET_ID)\]: [A-Za-z]+,/gm)].length;
+    expect(mapped).toBe(Object.keys(widgets).length);
   });
 });
-

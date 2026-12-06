@@ -11,13 +11,13 @@ export const PAGES = ["overlay", "rank", "mastery", "other"] as const;
 /** Where a visit came from, in coarse groups. The address itself is never kept. */
 export const REFERRERS = ["direct", "reddit", "tiktok", "search", "other"] as const;
 /** The ids in widgets/registry.ts. */
-export const WIDGETS = ["valorant-rank", "valorant-mastery"] as const;
+export const WIDGETS = ["valorant-rank"] as const;
 /** The theme ids in widgets/valorant-rank/themes.ts. */
 export const THEMES = ["tactical", "clean", "paper"] as const;
-/** The layout ids both widgets offer. */
-export const LAYOUTS = ["card", "strip", "badge", "stack", "full", "fullstack"] as const;
-/** The "Try a game" and "Try a match" buttons. */
-export const TRYOUTS = ["win", "loss", "up", "down", "mp_gain", "level_up", "target_reached"] as const;
+/** The layout ids the overlay offers. */
+export const LAYOUTS = ["card", "strip", "badge", "stack", "full", "fullstack", "compact", "mini"] as const;
+/** The "Try a game" buttons. */
+export const TRYOUTS = ["win", "loss", "up", "down"] as const;
 
 type Spec = { first: readonly string[]; second?: readonly string[] };
 

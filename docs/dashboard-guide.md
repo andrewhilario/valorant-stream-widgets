@@ -123,7 +123,7 @@ People can send you feedback from a quiet "Feedback" link in the footer (and fro
 1. **Make the form.** Go to https://forms.google.com and start a blank form. Title it `Tally feedback`. In the description write: `Tell me what's not working or what you'd like. Please don't include your HenrikDev key or any password.` Add these questions:
    - **Multiple choice**, required: `What is it?` with the options `An idea`, `A problem`, `Something else`.
    - **Paragraph**, required: `What happened, or what would you like?`
-   - **Dropdown**, not required: `Where?` with the options `Rank overlay`, `Mastery overlay`, `Rank calculator`, `Mastery calculator`, `Somewhere else`.
+   - **Dropdown**, not required: `Where?` with the options `Rank overlay`, `Rank calculator`, `Mastery calculator`, `Somewhere else`.
    - **Short answer**, not required: `Email or Discord, only if you want a reply`.
 2. **Keep it easy to answer.** Open the **Settings** tab and make sure **Collect email addresses** and **Limit to 1 response** are both off (each one makes people sign in to Google). Under **Presentation** you can change the confirmation message to `Thanks, that helps.`
 3. **Get an email for every answer.** Open the **Responses** tab, click the three dots, and choose **Get email notifications for new responses**. Also click **Link to Sheets** to keep every answer in a spreadsheet.
