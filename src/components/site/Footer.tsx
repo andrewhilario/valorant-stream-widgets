@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { pageList } from "@/config/pages";
-import { feedback, frills, pro, riotDisclaimer, site } from "@/config/site";
+import { feedback, frills, maker, pro, riotDisclaimer, site } from "@/config/site";
 import { SupportLink } from "../sections/SupportLink";
 import { FeedbackLink } from "./FeedbackLink";
 import { ProLink } from "./ProLink";
@@ -50,6 +50,13 @@ export function Footer() {
             {frills.name}
           </a>
           , {frills.blurb}
+        </span>
+        <Sep />
+        <span>
+          Developed by {maker.name} ·{" "}
+          <a className="textlink" href={maker.tiktok} rel="noopener me" target="_blank">
+            TikTok
+          </a>
         </span>
         <Sep />
         <span>© {new Date().getFullYear()}</span>

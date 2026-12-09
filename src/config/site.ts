@@ -48,6 +48,12 @@ export const frills = {
   blurb: "free chat overlays for TikTok LIVE and Twitch",
 } as const;
 
+/** The maker, credited in the footer with a link to their TikTok. */
+export const maker = {
+  name: "Ainz",
+  tiktok: "https://www.tiktok.com/@ainzzuuu",
+} as const;
+
 /** Buy Me a Coffee. The page link, plus the floating widget's settings. */
 export const bmc = {
   handle: "ainzzuu",
